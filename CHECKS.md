@@ -1,4 +1,4 @@
-# Check receipts — 2026-11-12
+# Check receipts — updated 2026-11-19
 
 Scope: Plan-stage static research documentation. No playable game or account backend.
 
@@ -29,3 +29,26 @@ The GitHub connection exposes repository writes but no Pages administration. Bro
 Run `python scripts/check_site.py` from the repository root. It checks IDs, fragments and local references, not browser behavior or remote URL availability.
 
 Preview: `python -m http.server 8000 --directory docs`, then open http://localhost:8000/. Optional Google Fonts have system fallbacks. This documentation has no JavaScript or package dependency.
+
+## November 19 Plan/SPEC checkpoint
+
+- Authority: the student's pasted IS218-003 clarification says plan/SPEC only; no working application required. The private Canvas announcement could not be retrieved. No independent announcement access is claimed.
+- Compared the published repository contents with the supplied prompt. Added docs/spec.html and a prominent link from the research home page; continued PROJECT-RECORD.md.
+- Updated SPEC covers chosen game/audience, scope, stack, rules, five stories, account/data architecture, security responsibilities, planned checks, creative/pattern alternatives and AI disclosure.
+- Actual command run locally: `python scripts/check_site.py` → **PASS: 2 HTML pages, 13 IDs, 43 references; all local targets resolve.** Updated checker covers all HTML pages and cross-page fragments.
+- Application fixture arithmetic reviewed: 250/5/1 = 50 WPM; 260−250 = 10 mistakes; 250/260×100 = 96.15% rounded. This is not an application test result.
+- GitHub issue search returned no issues. No human review or reviewer retry is claimed.
+- Web retrieval of the intended research URL was unsuccessful; curl failed DNS resolution. These tool failures do not establish whether the website is down or Pages is disabled. No current public-deployment result is claimed.
+- GitHub Actions query returned zero workflow runs at the time of inspection.
+
+### Still pending
+
+1. Verify the live research-site and SPEC URLs in a normal browser; if necessary set Pages to main:/docs. Publication administration is not exposed by the connected GitHub tool.
+2. Real classmate review, actual issue/decision/change/check/retry and participation as owner/reviewer.
+3. Career-site reciprocal link and signed-out access.
+4. Student source verification and ability to explain design/AI help.
+5. All application checks T1–T4 and experiments P1/E1. These remain planned, not run; the November 19 checkpoint does not require implementing them early.
+
+Primary future check T1: save one completed race twice as user A and expect one row; restart and fresh login retain it; user B and signed-out visitors cannot read it. See docs/spec.html for the full expected steps.
+
+Earlier November 12 receipts above are historical; “not run” entries refer to that session unless superseded here. Browser layout/focus checks remain unrun.

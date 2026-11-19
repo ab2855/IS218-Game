@@ -1,11 +1,11 @@
 # PanicType — one evolving project record
 
-Owner: Ashlee Borges · Stage: Plan · Updated: 2026-11-12
+Owner: Ashlee Borges · Stage: November 19 Plan/SPEC checkpoint · Updated: 2026-11-19
 
 - Repository: https://github.com/ab2855/IS218-Game
 - Research site intended address: https://ab2855.github.io/IS218-Game/ — publication must be enabled and verified separately.
 - Companion career research: https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/
-- [Research site source](docs/index.html) · [Check receipts](CHECKS.md)
+- [Research site source](docs/index.html) · [November 19 SPEC](https://ab2855.github.io/IS218-Game/spec.html) · [SPEC source](docs/spec.html) · [Check receipts](CHECKS.md)
 - [Peer feedback and open work](https://github.com/ab2855/IS218-Game/issues)
 
 ## Dream / promise / experiment
@@ -53,7 +53,19 @@ Pending: ask a real peer to open a source, explain the pacer/ownership choice an
 
 This site links the career site. Its reciprocal link and signed-out visitor accessibility still need checking; the career project was not modified.
 
-## 2 · First working slice
+## November 19 clarification — plan/SPEC only
+
+The IS218-003 clarification supplied by the student supersedes the retained First Working Slice instructions for this checkpoint. A working application is not due November 19. The updated site includes [the SPEC](docs/spec.html) with chosen scope, exact draft race rules, five stories, architecture/data, alternatives, AI help and named future checks. This is a continuation of this record, not another report.
+
+Primary future check **T1 (planned, not run)**: user A completes a valid race, sends completion twice, and gets one owned row. After server restart and fresh sign-in, A still sees the result. User B and signed-out visitors cannot read it. Additional planned checks cover scoring fixtures, current-password/session behavior, CSRF and browser interaction.
+
+Pattern P1 (planned): compare conditional and function-based Strategy with error times 0/1000/3500 ms. Every-error triggers three times; 3000 ms cooldown triggers at 0 and 3500. Compare output, reset, clarity and test effort. No application result is claimed.
+
+Peer issue search on November 19 returned no issues. Real partner review, student participation as owner/reviewer and feedback retry remain pending. AI does not replace a classmate.
+
+Canvas announcement URL: https://njit.instructure.com/courses/70713/discussion_topics/518687?is_announcement=true . Automated retrieval could not access it; the student-provided clarification is the authority used for this update. Due: November 19, 2026, 2:30 p.m. Eastern. Dates are pacing guides; the supplied clarification says no late/revision penalty.
+
+## 2 · First working slice — later implementation, not due November 19
 
 Planned: registration/sign-in → one correct race → one saved result → sign-out. Add independent expected-value tests, invalid input, duplicate completion and authenticated access checks.
 
