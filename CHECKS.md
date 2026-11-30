@@ -52,3 +52,27 @@ Preview: `python -m http.server 8000 --directory docs`, then open http://localho
 Primary future check T1: save one completed race twice as user A and expect one row; restart and fresh login retain it; user B and signed-out visitors cannot read it. See docs/spec.html for the full expected steps.
 
 Earlier November 12 receipts above are historical; “not run” entries refer to that session unless superseded here. Browser layout/focus checks remain unrun.
+
+## November 30 · Integrated Build (supersedes planned app checks)
+
+Actual command in virtual environment: python -m pytest -q -p no:cacheprovider.
+**25 passed in 5.90s.** Python 3.12.5 / Windows; Flask 3.1.2, Flask-Login 0.6.3, Flask-WTF 1.2.2, pytest 8.4.2, Werkzeug 3.1.9. CSRF enabled; synthetic accounts and temporary SQLite databases.
+
+| Required case | Observed |
+| --- | --- |
+| Wrong password | HTTP 401/error text/private dashboard inaccessible |
+| Second user | 404 for another owner's result/finish/cancel; history excludes that record |
+| Expired session | Injected clock +1801 sec; private page redirects, save 401, race remains unsaved |
+| Repeated completion | 201 then 200/duplicate=true/same URL; one completed row |
+| Concurrent completion | Two simultaneous clients, 201+200, one completed row |
+
+Additional passing cases: empty state, exact race/result/history, fresh app instance and login retain result, display-name/preferences, forged form user ID ignored, wrong current password, successful password change revokes all sessions, old password fails/new works, copied cookie denied after logout, missing/invalid CSRF 400, signed-out API denied, invalid/canceled/late race rejection, forged timing/WPM ignored, password hash/escaped name, independent scoring and all pacer outcomes.
+
+P1 Strategy/conditional timestamp outputs and reset passed; see EXPERIMENT.md. It is not a human engagement study.
+
+Actual JavaScript syntax command: node --check panictype/static/race.js → exit 0.
+Actual static check: python scripts/check_site.py → PASS: 3 HTML pages, 14 IDs, 66 references; all local targets resolve. Run entrypoint syntax also passed.
+Final pytest rerun after rejecting a non-string passage ID: **25 passed in 5.96s**. The earlier 5.90s run is preserved above.
+Official Flask-Login and Flask-WTF CSRF documentation rechecked November 30. Historical source dates are preserved. GitHub reported earlier successful Pages run 44566957821; current publication is checked after push.
+
+Limits/pending: Flask HTTP test client and actual SQLite transactions are not a browser walkthrough. Expiry/duration use injected time, not a wall-clock wait. Browser keyboard/layout/focus/audio/scares, real peer feedback/change/retry, creative E1, student explanation and career reciprocal link remain pending. Public game hosting is not configured; the local server stores real persistent data on disk. No production or cheat-proof security claim. No new CI test workflow run is claimed.

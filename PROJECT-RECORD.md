@@ -1,7 +1,9 @@
 # PanicType — one evolving project record
 
-Owner: Ashlee Borges · Stage: November 19 Plan/SPEC checkpoint · Updated: 2026-11-19
+Owner: Ashlee Borges · Stage: Integrated Build · Updated: 2026-11-30
 
+- Direct submission: https://ab2855.github.io/IS218-Game/integrated.html#integrated-build
+- [Runnable app/setup](README.md) · [Tests](tests/test_app.py) · [Experiment](EXPERIMENT.md)
 - Repository: https://github.com/ab2855/IS218-Game
 - Research site intended address: https://ab2855.github.io/IS218-Game/ — publication must be enabled and verified separately.
 - Companion career research: https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/
@@ -69,10 +71,24 @@ Canvas announcement URL: https://njit.instructure.com/courses/70713/discussion_t
 
 Planned: registration/sign-in → one correct race → one saved result → sign-out. Add independent expected-value tests, invalid input, duplicate completion and authenticated access checks.
 
-## 3 · Integrated build
+## 3 · Integrated build — earlier plan (superseded by November 30 receipt)
 
 Planned: private history/dashboard, persistent results after restart, empty state, display-name/password updates, session revocation, CSRF rejection, two-user ownership and browser journey. Run the creative and pattern comparisons.
 
 ## 4 · Improve / handoff
 
 Pending: actual peer issue → decision → change → checks → retry; reproducible game setup, current CI evidence and final agent-learning note. Continue this record rather than creating a second report.
+
+## November 30 · Integrated Build — actual receipt
+
+Implemented Flask/SQLite accounts, registration/sign-in/sign-out, expiring/revocable sessions, three passages and 40 WPM pacer, server-calculated results, idempotent save, private dashboard/empty state, display-name/effect preferences and current-password-gated password change. Password update revokes all sessions. Windows setup: start-game.cmd, then http://127.0.0.1:4190. GitHub Pages serves research only.
+
+Presentation: dark arcade, readable progress and default-off shadow effects, separately opt-in quiet sound and a stop control. Browser event evidence remains forgeable; no cheat-proof ranking claim. Time includes request/network overhead.
+
+Observed Python 3.12.5 / Windows; Flask 3.1.2, Flask-Login 0.6.3, Flask-WTF 1.2.2, pytest 8.4.2. Command: python -m pytest -q -p no:cacheprovider in the virtual environment. **25 passed in 5.90s**, CSRF enabled, temporary databases/synthetic accounts. Required cases: wrong password 401; second user 404; expired session redirects/private save 401; repeated completion 201 then 200/same URL/one row; concurrent completion 201+200/one row. Restart persistence and account/session/CSRF/rule checks passed. See CHECKS.md.
+
+P1 actual outcome: Strategy and conditional give [0,1000,3500] for every-error and [0,3500] for cooldown. Reset passed. Keep the simpler conditional in the UI; preserve comparison harness. See EXPERIMENT.md. JavaScript syntax passed; Python timing tests do not establish browser timing. Creative E1 human engagement comparison is pending.
+
+AI learning: expected an adaptable policy layer; observed identical timing outputs without enough need for dispatch. AI assisted with app/tests/docs; next time seek player feedback before adding effects. Ashlee must inspect/explain code. No human peer feedback is fabricated.
+
+Pending: browser gameplay/layout/focus/input/audio, real classmate issue → decision → change → check → retry, career reciprocal link and student explanation. Local game public deployment is not claimed. RPS-001 remains separate.

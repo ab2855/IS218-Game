@@ -1,42 +1,74 @@
-# PanicType — IS218 Game Project
+# PanicType — Integrated Build
 
-A typing horror racer concept by Ashlee Borges. This repository contains the **November 19 Plan/SPEC programming research site**, not a finished account-based game.
+A local account-based typing racer for IS218, by Ashlee Borges. Type an exact passage against a 40 WPM computer pacer; optional shadow scares respond to mistakes.
 
-- Intended research URL: https://ab2855.github.io/IS218-Game/ — see [CHECKS.md](CHECKS.md) for actual publication status.
-- [November 19 SPEC](https://ab2855.github.io/IS218-Game/spec.html) · [SPEC source](docs/spec.html)
-- [One evolving project record](PROJECT-RECORD.md)
-- [Check receipts and limits](CHECKS.md)
-- [Companion career research](https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/)
-- [Peer review / open work](https://github.com/ab2855/IS218-Game/issues)
+**Submission section:** https://ab2855.github.io/IS218-Game/integrated.html#integrated-build
 
-## Preview and check
+- [Integrated Build source](docs/integrated.html)
+- [Same evolving project record](PROJECT-RECORD.md)
+- [Actual check receipts](CHECKS.md) · [Tests](tests/test_app.py)
+- [Pattern/AI experiment results](EXPERIMENT.md)
+- [Research site](https://ab2855.github.io/IS218-Game/)
+- [Distinct career research](https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/)
 
-Open docs/index.html, or run:
+## Open the app on Windows
 
-```sh
-python -m http.server 8000 --directory docs
+1. Install Python 3.12 or newer with **Add Python to PATH** selected if it is not already installed.
+2. On GitHub choose **Code → Download ZIP**, then extract it.
+3. Open the extracted IS218-Game folder and double-click **start-game.cmd**.
+4. Wait for setup, then open **http://127.0.0.1:4190** in your browser.
+5. Create a throwaway account, sign in and start a race. Keep the console open; Ctrl+C stops the server.
+
+The first setup downloads dependencies from PyPI. Later launches reuse the virtual environment. Your accounts and results stay in the ignored instance folder. Deleting that folder deletes the local data.
+
+Manual setup, from the repository folder in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
 ```
 
-Visit http://localhost:8000/. No package installation or build is needed.
+macOS/Linux: use `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt` and `.venv/bin/python run.py`.
 
-```sh
+**GitHub Pages hosts the research/evidence pages. It cannot run this Python backend.** The game runs on your computer first, matching the course's local-game option. No public app deployment is claimed.
+
+## Connected experience
+
+- Register, sign in and sign out using Flask-Login and expiring/revocable server session records.
+- Choose one of three original passages, race the pacer and replay.
+- Correct mistakes with Backspace; exact completion saves one server-calculated result.
+- Private history, completed count, best speed, average accuracy and empty state.
+- Update your own display name and saved scare/sound preferences.
+- Change password after verifying the current password; all sessions end.
+- Refresh/restart retains data. Owner-scoped queries protect records. Repeated and concurrent completions save once.
+
+Effects default off. Enable shadow scares and sound only if wanted; there are no flashing effects. The race stop button remains usable during the brief shadow overlay.
+
+## Rules and limits
+
+Physical-keyboard append/backspace editing only; paste, selection editing, Delete and composition are unsupported in this version. Wrong inserted characters count as mistakes and must be removed before continuing. Deletion does not erase previous attempts. WPM counts all correct inserted attempts / 5 / minutes; accuracy is correct / all inserted attempts. Retyped correct characters count again. Outcomes compare server duration with passage length / 5 / 40 * 60 seconds. Exact equal durations tie. Stop or more than 180 seconds does not save a completed result.
+
+Server timing includes request/network overhead. Browser event evidence can be fabricated, so this is not a cheat-proof leaderboard. Public multiplayer, rankings and mobile/input-method support are deferred. Session lifetime is 30 minutes from login. A save failure offers a retry for the same race.
+
+## Run the checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 python scripts/check_site.py
+node --check panictype/static/race.js
 ```
 
-The checker validates local references and HTML fragment targets. It is not a game test or a browser check.
+Actual November 30 result: **25 pytest tests passed** with CSRF enabled. See CHECKS.md for observed HTTP/database cases and explicit limits. Tests use temporary databases, synthetic accounts and an injected clock for expiry/duration; no real passwords are included.
 
-## Publish
+Browser gameplay, visual layout, sound and peer engagement checks remain unrun. The human peer issue → decision → change → check → retry loop remains pending.
 
-In repository **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, then **Save**. The expected URL is https://ab2855.github.io/IS218-Game/. Wait for GitHub's Pages build to complete and open the address before submitting it.
+## Architecture and security
 
-The connected GitHub API can save repository files but does not expose Pages administration. Local/browser tools became unavailable during authoring, so publication enablement requires this setting. GitHub Pages publishes research documentation only; the later Flask backend needs a local or server runtime.
+Interface: panictype/templates and static. Pure rules/experiment: panictype/rules.py. Flask routes enforce identity, CSRF, ownership and atomic result completion in panictype/__init__.py. SQLite stores users, login sessions and races. SQL uses parameters. Jinja escapes display names. Runtime keys and database are excluded from Git.
 
-## November 19 checkpoint
+Local classroom build: run.py binds to loopback with debug off. Public hosting would need production WSGI/HTTPS, secure cookies, login throttling, operational controls and review; it is not configured here. Set PANICTYPE_SECRET_KEY for a managed deployment and PANICTYPE_HTTPS=1 only behind HTTPS. Do not commit either value.
 
-For IS218-003, this checkpoint is plan/SPEC only. No working game or passing application tests are claimed. The SPEC includes the selected idea, full account journey, exact planned rules, architecture, pattern comparison and future T1 ownership/persistence check. Real peer review and live publication remain unverified. See CHECKS.md.
+## Sources and assistance
 
-## Planned experience
-
-Account → typing race against a computer pacer → owned saved result → private dashboard → account maintenance. Proposed stack: HTML/CSS/JavaScript, Flask, Flask-Login, Werkzeug, Flask-WTF, SQLite and pytest. Multiplayer and public rankings are deferred.
-
-ChatGPT assisted with planning, source inspection and static implementation; Ashlee supplied the original concept. Human peer review, student verification, game implementation and experiments remain pending. RPS-001 remains separate.
+Original research sources and dates remain on the research site. [Flask-Login session management](https://flask-login.readthedocs.io/en/latest/) and [Flask-WTF CSRF](https://flask-wtf.readthedocs.io/en/1.2.x/csrf/) were rechecked November 30. ChatGPT assisted with implementation, tests and documentation. Ashlee supplied the concept and still needs to review/explain the code. No human peer testing is claimed. RPS-001 remains separate and unchanged.
