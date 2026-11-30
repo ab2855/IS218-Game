@@ -12,6 +12,22 @@ A local account-based typing racer for IS218, by Ashlee Borges. Type an exact pa
 - [Research site](https://ab2855.github.io/IS218-Game/)
 - [Distinct career research](https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/)
 
+## Open in VS Code
+
+This is the same local Flask project, with a VS Code launch configuration added.
+
+1. Open **PanicType.code-workspace** in VS Code (or use File → Open Folder and choose the project folder).
+2. Install the recommended **Python** extension by Microsoft if VS Code offers it. Python 3.12+ must already be installed.
+3. Press **F5**, choose **PanicType: Run game** if prompted, and wait for first-time dependency setup.
+4. Open **http://127.0.0.1:4190** in your browser. The game screen still opens in a browser; VS Code runs the server.
+5. Use the stop button in VS Code's debug toolbar to end the server.
+
+Alternative: Terminal → Run Task → **PanicType: Run in terminal** (no debugger extension required).
+Tests: Terminal → Run Task → **PanicType: Test server**.
+Stop any previous copy before starting another; only one app can use port 4190.
+
+The virtual environment and existing local instance data are reused. No shell activation command is required. F5 configuration was checked against Microsoft's Python debugging documentation; VS Code UI launch itself was not automated.
+
 ## Open the app on Windows
 
 1. Install Python 3.12 or newer with **Add Python to PATH** selected if it is not already installed.
