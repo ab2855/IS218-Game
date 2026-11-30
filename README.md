@@ -44,13 +44,19 @@ macOS/Linux: use `python3 -m venv .venv`, then `.venv/bin/python -m pip install 
 - Change password after verifying the current password; all sessions end.
 - Refresh/restart retains data. Owner-scoped queries protect records. Repeated and concurrent completions save once.
 
-Effects default off. Enable shadow scares and sound only if wanted; there are no flashing effects. The race stop button remains usable during the brief shadow overlay.
+Effects default off. Enable Shadow scares for locally bundled mask photos, a 220 ms jump cut and brief screen jolt. Sound is separately optional; there are no flashing effects. System reduced-motion disables the shake/image lunge. The stop button remains usable. Photo credits: [ASSETS.md](ASSETS.md).
+
+Typing now wraps into a paragraph in a five-row text area and scrolls to keep your caret visible.
 
 ## Rules and limits
 
 Physical-keyboard append/backspace editing only; paste, selection editing, Delete and composition are unsupported in this version. Wrong inserted characters count as mistakes and must be removed before continuing. Deletion does not erase previous attempts. WPM counts all correct inserted attempts / 5 / minutes; accuracy is correct / all inserted attempts. Retyped correct characters count again. Outcomes compare server duration with passage length / 5 / 40 * 60 seconds. Exact equal durations tie. Stop or more than 180 seconds does not save a completed result.
 
 Server timing includes request/network overhead. Browser event evidence can be fabricated, so this is not a cheat-proof leaderboard. Public multiplayer, rankings and mobile/input-method support are deferred. Session lifetime is 30 minutes from login. A save failure offers a retry for the same race.
+
+## Latest interface check
+
+[November 30 run 46459047446](https://github.com/ab2855/IS218-Game/actions/runs/46459047446): **25 server tests and 3 browser tests passed**, including wrapped typing, caret scrolling, bundled image loading and reduced-motion behavior. Earlier receipts below remain historical.
 
 ## Run the checks
 

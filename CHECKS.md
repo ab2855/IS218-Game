@@ -88,3 +88,9 @@ Limits/pending: Flask HTTP test client and actual SQLite transactions are not a 
 - Prior “browser unrun/no CI” notes are historical; the scoped browser tasks now have the linked CI evidence.
 
 Documentation check after adding the feedback/browser sections: python scripts/check_site.py → PASS: 3 HTML pages, 16 IDs, 70 references; all local targets resolve.
+
+## November 30 · Paragraph typing and quicker mask scares
+
+Ashlee reported that the single-line typing field hid typed text, and requested a scarier/quicker effect. Replaced it with a five-row, vertically resizable textarea with soft wrapping and automatic caret scrolling. Added two locally bundled, non-graphic Unsplash mask photos with credits in ASSETS.md. Photo scares alternate on mistakes, appear immediately, last 220 ms (previously 450 ms), and include a 180 ms screen jolt. The three-second cooldown is retained. Effects remain opt-in; system reduced-motion disables image lunge/shake. No flashing added.
+
+Verified in [CI run 46459047446](https://github.com/ab2855/IS218-Game/actions/runs/46459047446) at revision f59b9ed2db815dc767d02d44cc64aa016172d11e: **25 server tests passed in 4.23s; 3 browser tests passed in 13.36s**. New test covers textarea markup, local image loading, no horizontal typing overflow, caret scroll-to-bottom, and reduced-motion behavior at 390x844. Existing full-race/account/history checks passed. [Screenshots/traces](https://github.com/ab2855/IS218-Game/actions/runs/46459047446/artifacts/15398155398) include wrapped-paragraph-typing.png (seven-day artifact retention). Human audio/comfort and broader device checks remain pending.

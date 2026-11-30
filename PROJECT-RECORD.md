@@ -114,3 +114,9 @@ First setup attempt on ubuntu-latest/26.04 failed before gameplay; pinning the s
 ## November 30 · Remove optional editor setup
 
 At Ashlee's request, removed the optional VS Code workspace/configuration and editor-only setup helper (six files), plus obsolete README instructions. The simple Windows launcher remains start-game.cmd. Exact Git blob comparisons found no duplicate tracked files. Retained the app, server/browser tests, research pages, pattern evidence and this same project record because they support the course requirements. Existing local runtime data was preserved.
+
+## November 30 · Paragraph typing and quicker mask scares
+
+Ashlee reported that the single-line typing field hid typed text, and requested a scarier/quicker effect. Replaced it with a five-row, vertically resizable textarea with soft wrapping and automatic caret scrolling. Added two locally bundled, non-graphic Unsplash mask photos with credits in ASSETS.md. Photo scares alternate on mistakes, appear immediately, last 220 ms (previously 450 ms), and include a 180 ms screen jolt. The three-second cooldown is retained. Effects remain opt-in; system reduced-motion disables image lunge/shake. No flashing added.
+
+Verified in [CI run 46459047446](https://github.com/ab2855/IS218-Game/actions/runs/46459047446) at revision f59b9ed2db815dc767d02d44cc64aa016172d11e: **25 server tests passed in 4.23s; 3 browser tests passed in 13.36s**. New test covers textarea markup, local image loading, no horizontal typing overflow, caret scroll-to-bottom, and reduced-motion behavior at 390x844. Existing full-race/account/history checks passed. [Screenshots/traces](https://github.com/ab2855/IS218-Game/actions/runs/46459047446/artifacts/15398155398) include wrapped-paragraph-typing.png (seven-day artifact retention). Human audio/comfort and broader device checks remain pending.
