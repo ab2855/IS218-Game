@@ -1,0 +1,174 @@
+"""Headless Chromium walkthrough through real rendered forms and race JavaScript.
+Only synthetic users/passwords and a temporary local database are used.
+This is automated evidence, not human peer review.
+"""
+from pathlib import Path
+import re
+import threading
+
+import pytest
+from werkzeug.serving import make_server
+
+playwright = pytest.importorskip("playwright.sync_api")
+from panictype import create_app
+
+PASSWORD = "browser-synthetic-passphrase"
+NEW_PASSWORD = "browser-new-synthetic-passphrase"
+ARTIFACTS = Path("artifacts")
+
+
+@pytest.fixture
+def site(tmp_path):
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "synthetic-browser-test-secret",
+        "DATABASE": str(tmp_path / "browser.sqlite"),
+    })
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+    thread.join(timeout=5)
+    server.server_close()
+
+
+@pytest.fixture
+def session(request):
+    ARTIFACTS.mkdir(exist_ok=True)
+    with playwright.sync_playwright() as driver:
+        browser = driver.chromium.launch(headless=True)
+        context = browser.new_context(viewport={"width": 1280, "height": 900})
+        context.tracing.start(screenshots=True, snapshots=True, sources=True)
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        yield browser, context, page, errors
+        page.screenshot(path=str(ARTIFACTS / f"{request.node.name}-final.png"), full_page=True)
+        context.tracing.stop(path=str(ARTIFACTS / f"{request.node.name}-trace.zip"))
+        context.close()
+        browser.close()
+
+
+def create_account(page, site, username):
+    page.goto(site + "/register")
+    page.get_by_label("Username", exact=True).fill(username)
+    page.get_by_label("Display name", exact=True).fill(username.title())
+    page.get_by_label("Password", exact=True).fill(PASSWORD)
+    page.get_by_role("button", name="Create account", exact=True).click()
+    playwright.expect(page).to_have_url(site + "/login")
+
+
+def sign_in(page, site, username, password=PASSWORD):
+    page.goto(site + "/login")
+    page.get_by_label("Username", exact=True).fill(username)
+    page.get_by_label("Password", exact=True).fill(password)
+    page.get_by_role("button", name="Sign in", exact=True).click()
+
+
+def test_browser_complete_account_race_history_and_password(site, session):
+    browser, context, page, errors = session
+    create_account(page, site, "browser_alice")
+    sign_in(page, site, "browser_alice", "intentionally-wrong")
+    playwright.expect(page.get_by_role("status")).to_contain_text("Incorrect username or password")
+    sign_in(page, site, "browser_alice")
+    playwright.expect(page.get_by_text("Your first finish is waiting.", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Start a race", exact=True).click()
+    page.get_by_label("Shadow scares", exact=True).check()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    passage = page.locator("#passage").inner_text()
+    assert passage.startswith("The hallway")
+    # A real keyboard insertion drives beforeinput and the rendered feedback.
+    typing.press_sequentially("x")
+    playwright.expect(page.locator("#mistakes")).to_have_text("1")
+    playwright.expect(typing).to_have_class(re.compile("invalid"))
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    typing.press("Backspace")
+    typing.press_sequentially(passage, delay=20)
+    playwright.expect(page).to_have_url(re.compile(r"/results/"), timeout=15000)
+    result_url = page.url
+    playwright.expect(page.get_by_text("RESULT SAVED TO YOUR ACCOUNT", exact=True)).to_be_visible()
+    playwright.expect(page.get_by_text(re.compile("1 mistakes"))).to_be_visible()
+    page.screenshot(path=str(ARTIFACTS / "desktop-saved-result.png"), full_page=True)
+
+    page.get_by_role("link", name="View my history", exact=True).click()
+    playwright.expect(page.get_by_role("link", name="View result", exact=True)).to_have_count(1)
+    page.reload()
+    playwright.expect(page.get_by_role("link", name="View result", exact=True)).to_have_count(1)
+
+    # Real second browser session and second account: no shared history.
+    page.get_by_role("button", name="Sign out", exact=True).click()
+    create_account(page, site, "browser_bob")
+    sign_in(page, site, "browser_bob")
+    playwright.expect(page.get_by_text("Your first finish is waiting.", exact=True)).to_be_visible()
+    assert page.goto(result_url).status == 404
+    page.goto(site + "/dashboard")
+    page.get_by_role("button", name="Sign out", exact=True).click()
+
+    sign_in(page, site, "browser_alice")
+    # Another signed-in session must end after a password change.
+    other_context = browser.new_context()
+    other_page = other_context.new_page()
+    sign_in(other_page, site, "browser_alice")
+    playwright.expect(other_page).to_have_url(site + "/dashboard")
+    try:
+        page.get_by_role("link", name="Account", exact=True).click()
+        page.get_by_label("Display name", exact=True).fill("Browser Alice Updated")
+        page.get_by_role("button", name="Save profile", exact=True).click()
+        playwright.expect(page.get_by_role("status")).to_contain_text("Profile and preferences saved")
+        page.get_by_role("link", name="My history", exact=True).click()
+        playwright.expect(page.get_by_role("heading", name="Ready, Browser Alice Updated?")).to_be_visible()
+
+        page.get_by_role("link", name="Account", exact=True).click()
+        page.get_by_label("Current password", exact=True).fill("wrong-current-password")
+        page.get_by_label("New password", exact=True).fill(NEW_PASSWORD)
+        page.get_by_role("button", name="Update password", exact=True).click()
+        playwright.expect(page.get_by_role("status")).to_contain_text("Current password is incorrect")
+        page.get_by_label("Current password", exact=True).fill(PASSWORD)
+        page.get_by_label("New password", exact=True).fill(NEW_PASSWORD)
+        page.get_by_role("button", name="Update password", exact=True).click()
+        playwright.expect(page).to_have_url(site + "/login")
+        other_page.goto(site + "/dashboard")
+        playwright.expect(other_page).to_have_url(site + "/login")
+
+        sign_in(page, site, "browser_alice", PASSWORD)
+        playwright.expect(page.get_by_role("status")).to_contain_text("Incorrect username or password")
+        sign_in(page, site, "browser_alice", NEW_PASSWORD)
+        playwright.expect(page.get_by_role("link", name="View result", exact=True)).to_have_count(1)
+        page.get_by_role("button", name="Sign out", exact=True).click()
+        page.goto(site + "/dashboard")
+        playwright.expect(page).to_have_url(site + "/login")
+        assert errors == [], errors
+    finally:
+        other_context.close()
+
+
+def test_narrow_keyboard_navigation_and_layout(site, session):
+    browser, context, page, errors = session
+    create_account(page, site, "keyboard_user")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(site + "/login")
+    # Reach username by Tab from the initial page; do not mouse-click the field.
+    for unused in range(12):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.id") == "username":
+            break
+    assert page.evaluate("document.activeElement.id") == "username"
+    page.keyboard.type("keyboard_user")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.id") == "password"
+    page.keyboard.type(PASSWORD)
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    playwright.expect(page).to_have_url(site + "/dashboard")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("link", name="Start a race", exact=True).click()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("button", name="Start race", exact=True).click()
+    playwright.expect(page.get_by_label("Type the passage here", exact=True)).to_be_focused()
+    page.get_by_role("button", name="Stop", exact=True).click()
+    playwright.expect(page.get_by_role("status")).to_contain_text("Race stopped")
+    page.screenshot(path=str(ARTIFACTS / "narrow-race-screen.png"), full_page=True)
+    assert errors == [], errors
