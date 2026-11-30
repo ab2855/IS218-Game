@@ -6,7 +6,8 @@ A local account-based typing racer for IS218, by Ashlee Borges. Type an exact pa
 
 - [Integrated Build source](docs/integrated.html)
 - [Same evolving project record](PROJECT-RECORD.md)
-- [Actual check receipts](CHECKS.md) · [Tests](tests/test_app.py)
+- [Actual check receipts](CHECKS.md) · [Server tests](tests/test_app.py) · [Browser playthrough](BROWSER-PLAYTHROUGH.md)
+- [Classmate feedback and next task](https://github.com/ab2855/IS218-Game/issues/1)
 - [Pattern/AI experiment results](EXPERIMENT.md)
 - [Research site](https://ab2855.github.io/IS218-Game/)
 - [Distinct career research](https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/)
@@ -61,7 +62,7 @@ node --check panictype/static/race.js
 
 Actual November 30 result: **25 pytest tests passed** with CSRF enabled. See CHECKS.md for observed HTTP/database cases and explicit limits. Tests use temporary databases, synthetic accounts and an injected clock for expiry/duration; no real passwords are included.
 
-Browser gameplay, visual layout, sound and peer engagement checks remain unrun. The human peer issue → decision → change → check → retry loop remains pending.
+Automated Chromium walkthrough: **2 browser tests passed**, and all **25 server tests passed again** in [GitHub Actions](https://github.com/ab2855/IS218-Game/actions/runs/46443407748). See [BROWSER-PLAYTHROUGH.md](BROWSER-PLAYTHROUGH.md) for actual steps, screenshots/traces and limits. Positive classmate concept feedback is recorded in issue #1. Human gameplay/retry, visual comfort, audible sound and real-device checks remain pending.
 
 ## Architecture and security
 
@@ -71,4 +72,4 @@ Local classroom build: run.py binds to loopback with debug off. Public hosting w
 
 ## Sources and assistance
 
-Original research sources and dates remain on the research site. [Flask-Login session management](https://flask-login.readthedocs.io/en/latest/) and [Flask-WTF CSRF](https://flask-wtf.readthedocs.io/en/1.2.x/csrf/) were rechecked November 30. ChatGPT assisted with implementation, tests and documentation. Ashlee supplied the concept and still needs to review/explain the code. No human peer testing is claimed. RPS-001 remains separate and unchanged.
+Original research sources and dates remain on the research site. [Flask-Login session management](https://flask-login.readthedocs.io/en/latest/) and [Flask-WTF CSRF](https://flask-wtf.readthedocs.io/en/1.2.x/csrf/) were rechecked November 30. ChatGPT assisted with implementation, tests and documentation. Ashlee supplied the concept and still needs to review/explain the code. Positive classmate concept feedback is recorded; human task-based gameplay testing/retry is not yet claimed. RPS-001 remains separate and unchanged.

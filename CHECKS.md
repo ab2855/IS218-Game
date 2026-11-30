@@ -76,3 +76,15 @@ Final pytest rerun after rejecting a non-string passage ID: **25 passed in 5.96s
 Official Flask-Login and Flask-WTF CSRF documentation rechecked November 30. Historical source dates are preserved. GitHub reported earlier successful Pages run 44566957821; current publication is checked after push.
 
 Limits/pending: Flask HTTP test client and actual SQLite transactions are not a browser walkthrough. Expiry/duration use injected time, not a wall-clock wait. Browser keyboard/layout/focus/audio/scares, real peer feedback/change/retry, creative E1, student explanation and career reciprocal link remain pending. Public game hosting is not configured; the local server stores real persistent data on disk. No production or cheat-proof security claim. No new CI test workflow run is claimed.
+
+## November 30 · Browser and peer-feedback update
+
+- [Peer concept feedback](https://github.com/ab2855/IS218-Game/issues/1): Ashlee reports a classmate liked the idea and called the concept cool. Record as paraphrased concept feedback; no reviewer name/date/version/task was supplied. Retain concept; task and retry remain open.
+- [Run 46443173932](https://github.com/ab2855/IS218-Game/actions/runs/46443173932): attempted, failed during browser setup on unsupported Ubuntu 26.04. Browser/server steps were skipped; no gameplay result from this run.
+- [Runner correction](https://github.com/ab2855/IS218-Game/commit/a1c7d1e0f84ce94bbeb0952c9858a80004479282): pinned Ubuntu 24.04.
+- [Run 46443407748](https://github.com/ab2855/IS218-Game/actions/runs/46443407748): **observed success: 25 server tests in 3.80s and 2 Chromium browser tests in 9.92s**. Real browser UI and Flask server, synthetic data/temporary database. [Detailed walkthrough](BROWSER-PLAYTHROUGH.md).
+- Captured desktop/narrow screenshots, Playwright traces and JUnit XML uploaded as browser-playthrough-evidence. Retention seven days; may require GitHub sign-in. Captures were produced by automation; no human image review is claimed.
+- Remaining checks: audio, real phone/device, broader paste/composition behavior, visual/comfort review, extended cooldown timing, human gameplay/reviewer retry and career reciprocal link.
+- Prior “browser unrun/no CI” notes are historical; the scoped browser tasks now have the linked CI evidence.
+
+Documentation check after adding the feedback/browser sections: python scripts/check_site.py → PASS: 3 HTML pages, 16 IDs, 70 references; all local targets resolve.

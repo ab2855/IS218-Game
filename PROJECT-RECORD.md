@@ -92,3 +92,21 @@ P1 actual outcome: Strategy and conditional give [0,1000,3500] for every-error a
 AI learning: expected an adaptable policy layer; observed identical timing outputs without enough need for dispatch. AI assisted with app/tests/docs; next time seek player feedback before adding effects. Ashlee must inspect/explain code. No human peer feedback is fabricated.
 
 Pending: browser gameplay/layout/focus/input/audio, real classmate issue → decision → change → check → retry, career reciprocal link and student explanation. Local game public deployment is not claimed. RPS-001 remains separate.
+
+## Classmate feedback reported by Ashlee — November 30, 2026
+
+A classmate said they really liked the idea and thought the concept was really cool. This is a paraphrase of Ashlee's report. The classmate's name, original feedback date, exact version shown and task attempted were not provided.
+
+**Decision: retain the typing-horror concept.** The positive response supports continuing the theme. No usability defect or gameplay change is inferred from the comment.
+
+**Documentation change:** record this feedback and decision in the Integrated Build section and same project record; link [issue #1](https://github.com/ab2855/IS218-Game/issues/1).
+
+**Remaining peer task/retry:** ask the classmate to register a throwaway account, finish a race, find the saved result and change the display name; ask for one specific confusing part. Record actual observations, a decision and any accepted change/check, then their retry. This issue stays open until that evidence exists. An automated browser walkthrough does not replace the classmate's task.
+
+## November 30 · Automated browser walkthrough — observed
+
+[Successful workflow run](https://github.com/ab2855/IS218-Game/actions/runs/46443407748) at tested revision a1c7d1e0f84ce94bbeb0952c9858a80004479282: **2 Chromium browser tests passed in 9.92s**, plus **25 server/rule checks passed in 3.80s**. Environment: Ubuntu 24.04, Python 3.12.16, Playwright 1.56.0. Real Flask-rendered pages, race JavaScript and temporary SQLite data; synthetic accounts only.
+
+Observed browser tasks: registration/wrong password/sign-in, typo/shadow/correction, exact race completion, one saved result after refresh, second-account isolation, display-name update, wrong/correct current-password handling, both sessions revoked, old/new-password check, sign-out, Tab sign-in and no horizontal overflow at 390x844, typing focus and Stop. No primary-context page errors. [Written receipt and screenshots/traces](BROWSER-PLAYTHROUGH.md).
+
+First setup attempt on ubuntu-latest/26.04 failed before gameplay; pinning the supported Ubuntu 24.04 runner fixed installation. Do not confuse that with an app failure. Browser tests are automated; they do not replace the classmate gameplay task/retry or prove visual comfort, audible sound or a real phone experience. Those remain pending. Earlier “browser unrun” entries are historical and superseded for the scoped tasks above.
