@@ -18,7 +18,7 @@ A local account-based typing racer for IS218, by Ashlee Borges. Type an exact pa
 2. On GitHub choose **Code → Download ZIP**, then extract it.
 3. Open the extracted IS218-Game folder and double-click **start-game.cmd**.
 4. Wait for setup, then open **http://127.0.0.1:4190** in your browser.
-5. Create a throwaway account, sign in and start a race. Keep the console open; Ctrl+C stops the server.
+5. Click **Play as Guest** to race immediately, or create an account to save scores. Keep the console open; Ctrl+C stops the server.
 
 The first setup downloads dependencies from PyPI. Later launches reuse the virtual environment. Your accounts and results stay in the ignored instance folder. Deleting that folder deletes the local data.
 
@@ -33,6 +33,12 @@ python -m venv .venv
 macOS/Linux: use `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt` and `.venv/bin/python run.py`.
 
 **GitHub Pages hosts the research/evidence pages. It cannot run this Python backend.** The game runs on your computer first, matching the course's local-game option. No public app deployment is claimed.
+
+## Guest practice
+
+Click **Play as Guest** on the sign-in page, or open **http://127.0.0.1:4190/guest** while the server is running. No registration is needed. Results stay in the current page and disappear on replay/reload; they are not saved to an account. Sign in for saved results, private history and account updates.
+
+Latest [CI check](https://github.com/ab2855/IS218-Game/actions/runs/46460605674): **26 server tests and 4 browser tests passed**, including guest completion/replay/stop without save requests.
 
 ## Connected experience
 
