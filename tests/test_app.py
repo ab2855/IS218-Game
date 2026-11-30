@@ -299,3 +299,22 @@ def test_strategy_comparison_and_reset():
     assert triggers(stamps, every_error) == conditional_triggers(stamps, False) == stamps
     assert triggers(stamps, cooldown_error) == conditional_triggers(stamps, True) == [0, 3500]
     assert triggers([0], cooldown_error) == [0]
+
+
+def test_guest_practice_needs_no_account_and_keeps_private_routes_protected(app):
+    visitor = app.test_client()
+    response = visitor.get("/guest")
+    assert response.status_code == 200
+    assert 'data-guest="true"' in response.text
+    assert "Guest practice" in response.text
+    assert "Play as Guest" in visitor.get("/login").text
+    assert visitor.get("/race").status_code == 302
+    assert visitor.get("/dashboard").status_code == 302
+    assert visitor.get("/account").status_code == 302
+    csrf = token(visitor, "/guest")
+    rejected = visitor.post("/api/races", json={"passage_id": "hallway"},
+                            headers={"X-CSRFToken": csrf})
+    assert rejected.status_code == 401
+    with app.app_context():
+        assert app.db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+        assert app.db().execute("SELECT COUNT(*) FROM races").fetchone()[0] == 0

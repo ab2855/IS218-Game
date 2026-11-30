@@ -230,6 +230,11 @@ def create_app(test_config=None):
             return redirect(url_for("account"))
         return render_template("account.html")
 
+    @app.get("/guest")
+    def guest():
+        # Practice is browser-only: no account or result rows are created.
+        return render_template("race.html", passages=PASSAGES, pacer=PACER_WPM, limit=TIME_LIMIT, guest=True)
+
     @app.get("/race")
     @login_required
     def race():

@@ -203,3 +203,27 @@ def test_wrapped_typing_and_reduced_motion(site, session):
     page.screenshot(path=str(ARTIFACTS / "wrapped-paragraph-typing.png"), full_page=True)
     page.get_by_role("button", name="Stop", exact=True).click()
     assert errors == [], errors
+
+
+def test_guest_play_finish_replay_and_stop_without_save_requests(site, session):
+    browser, context, page, errors = session
+    api_requests = []
+    page.on("request", lambda request: api_requests.append(request.url) if "/api/" in request.url else None)
+    page.goto(site + "/login")
+    page.get_by_role("link", name="Play as Guest", exact=True).click()
+    playwright.expect(page).to_have_url(site + "/guest")
+    playwright.expect(page.get_by_text("Guest practice", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    typing.press_sequentially(page.locator("#passage").inner_text(), delay=5)
+    playwright.expect(page.get_by_text("GUEST RESULT · NOT SAVED", exact=True)).to_be_visible()
+    playwright.expect(page).to_have_url(site + "/guest")
+    playwright.expect(page.locator("#guest-stats")).to_contain_text("WPM")
+    page.get_by_role("button", name="Start race", exact=True).click()
+    playwright.expect(page.locator("#guest-result")).to_be_hidden()
+    playwright.expect(typing).to_have_value("")
+    page.get_by_role("button", name="Stop", exact=True).click()
+    playwright.expect(page.locator("#race-status")).to_contain_text("Race stopped")
+    assert api_requests == []
+    assert errors == []

@@ -11,6 +11,7 @@ const faces = Array.from(shadow.querySelectorAll(".scare-face"));
 document.body.appendChild(shadow);
 const limit = Number($("race-root").dataset.limit) * 1000;
 const pacer = Number($("race-root").dataset.pacer);
+const guest = $("race-root").dataset.guest === "true";
 
 async function api(path, data) {
   const response = await fetch(path, {
@@ -71,6 +72,16 @@ function freeze() {
 }
 
 async function saveResult() {
+  if (guest) {
+    const elapsed = Math.max(1, performance.now() - began);
+    const pacerTime = passage.length / 5 / pacer * 60000;
+    $("guest-outcome").textContent = elapsed < pacerTime ? "You beat the shadow!" : elapsed === pacerTime ? "A perfect tie." : "The shadow got there first.";
+    $("guest-stats").textContent = (correct / 5 / (elapsed / 60000)).toFixed(2) + " WPM · " + (correct / attempts * 100).toFixed(2) + "% accuracy · " + mistakes + " mistakes · " + (elapsed / 1000).toFixed(2) + " seconds";
+    $("guest-result").hidden = false;
+    status.textContent = "Guest race complete. This result was not saved.";
+    $("guest-result").scrollIntoView({block: "nearest"});
+    return;
+  }
   $("retry").hidden = true; $("start").disabled = true;
   status.textContent = "Passage complete. Saving your result…";
   try {
@@ -86,6 +97,7 @@ async function saveResult() {
 async function stopRace(message) {
   freeze();
   status.textContent = message;
+  if (guest) return;
   try { await api("/api/races/" + raceId + "/cancel", {}); }
   catch (error) { status.textContent += " " + error.message; }
 }
@@ -93,6 +105,7 @@ async function stopRace(message) {
 $("start").addEventListener("click", async () => {
   $("start").disabled = true; $("retry").hidden = true;
   status.textContent = "Preparing your race…";
+  $("guest-result").hidden = true;
   if ($("scares").checked && $("sound").checked) {
     try {
       soundContext = soundContext || new (window.AudioContext || window.webkitAudioContext)();
@@ -100,7 +113,9 @@ $("start").addEventListener("click", async () => {
     } catch { soundContext = null; }
   }
   try {
-    const result = await api("/api/races", {passage_id: $("passage-choice").value});
+    const result = guest
+      ? {id: null, passage: $("passage-choice").selectedOptions[0].dataset.passage}
+      : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
     correct = attempts = mistakes = 0; lastScare = null;
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
