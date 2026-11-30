@@ -110,3 +110,7 @@ A classmate said they really liked the idea and thought the concept was really c
 Observed browser tasks: registration/wrong password/sign-in, typo/shadow/correction, exact race completion, one saved result after refresh, second-account isolation, display-name update, wrong/correct current-password handling, both sessions revoked, old/new-password check, sign-out, Tab sign-in and no horizontal overflow at 390x844, typing focus and Stop. No primary-context page errors. [Written receipt and screenshots/traces](BROWSER-PLAYTHROUGH.md).
 
 First setup attempt on ubuntu-latest/26.04 failed before gameplay; pinning the supported Ubuntu 24.04 runner fixed installation. Do not confuse that with an app failure. Browser tests are automated; they do not replace the classmate gameplay task/retry or prove visual comfort, audible sound or a real phone experience. Those remain pending. Earlier “browser unrun” entries are historical and superseded for the scoped tasks above.
+
+## November 30 · Remove optional editor setup
+
+At Ashlee's request, removed the optional VS Code workspace/configuration and editor-only setup helper (six files), plus obsolete README instructions. The simple Windows launcher remains start-game.cmd. Exact Git blob comparisons found no duplicate tracked files. Retained the app, server/browser tests, research pages, pattern evidence and this same project record because they support the course requirements. Existing local runtime data was preserved.
