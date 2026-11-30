@@ -82,9 +82,9 @@ def test_browser_complete_account_race_history_and_password(site, session):
     assert passage.startswith("The hallway")
     # A real keyboard insertion drives beforeinput and the rendered feedback.
     typing.press_sequentially("x")
+    playwright.expect(page.locator("#shadow")).to_be_visible()
     playwright.expect(page.locator("#mistakes")).to_have_text("1")
     playwright.expect(typing).to_have_class(re.compile("invalid"))
-    playwright.expect(page.locator("#shadow")).to_be_visible()
     typing.press("Backspace")
     typing.press_sequentially(passage, delay=20)
     playwright.expect(page).to_have_url(re.compile(r"/results/"), timeout=15000)
@@ -171,4 +171,35 @@ def test_narrow_keyboard_navigation_and_layout(site, session):
     page.get_by_role("button", name="Stop", exact=True).click()
     playwright.expect(page.get_by_role("status")).to_contain_text("Race stopped")
     page.screenshot(path=str(ARTIFACTS / "narrow-race-screen.png"), full_page=True)
+    assert errors == [], errors
+
+
+def test_wrapped_typing_and_reduced_motion(site, session):
+    browser, context, page, errors = session
+    create_account(page, site, "paragraph_user")
+    sign_in(page, site, "paragraph_user")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    page.get_by_role("link", name="Start a race", exact=True).click()
+    page.get_by_label("Shadow scares", exact=True).check()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    assert typing.evaluate("(el) => el.tagName") == "TEXTAREA"
+    # Bundled pictures must load; no remote image dependency while playing.
+    assert page.locator(".scare-face").evaluate_all(
+        "(images) => images.length === 2 && images.every(i => i.complete && i.naturalWidth > 0)"
+    )
+    typing.press_sequentially("x")
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    assert page.locator("main").evaluate("(el) => getComputedStyle(el).animationName") == "none"
+    typing.press("Backspace")
+    passage = page.locator("#passage").inner_text()
+    typing.press_sequentially(passage[:-1], delay=2)
+    assert typing.input_value() == passage[:-1]
+    assert typing.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+    assert typing.evaluate("(el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 2")
+    assert typing.evaluate("(el) => getComputedStyle(el).whiteSpace") == "pre-wrap"
+    page.screenshot(path=str(ARTIFACTS / "wrapped-paragraph-typing.png"), full_page=True)
+    page.get_by_role("button", name="Stop", exact=True).click()
     assert errors == [], errors

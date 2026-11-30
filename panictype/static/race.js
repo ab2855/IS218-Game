@@ -4,7 +4,11 @@ const input = $("typing"), status = $("race-status");
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
 let raceId = null, passage = "", buffer = "", events = [], active = false;
 let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
-let lastScare = null, soundContext = null, shadowTimer = null;
+let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
+const shadow = $("shadow");
+const faces = Array.from(shadow.querySelectorAll(".scare-face"));
+// Keep the fixed overlay outside the moving game screen.
+document.body.appendChild(shadow);
 const limit = Number($("race-root").dataset.limit) * 1000;
 const pacer = Number($("race-root").dataset.pacer);
 
@@ -39,9 +43,15 @@ function scare() {
   // Selected outcome: keep the simple conditional; no Strategy layer is needed in this UI.
   if (!$("scares").checked || (lastScare !== null && timestamp - lastScare < 3000)) return;
   lastScare = timestamp;
-  $("shadow").hidden = false;
+  faces.forEach((face, index) => { face.hidden = index !== faceIndex % faces.length; });
+  faceIndex++;
+  shadow.hidden = false;
+  document.body.classList.add("jump-shake");
   clearTimeout(shadowTimer);
-  shadowTimer = setTimeout(() => { $("shadow").hidden = true; }, 450);
+  shadowTimer = setTimeout(() => {
+    shadow.hidden = true;
+    document.body.classList.remove("jump-shake");
+  }, 220);
   if ($("sound").checked && soundContext) {
     const oscillator = soundContext.createOscillator(), gain = soundContext.createGain();
     oscillator.frequency.value = 120;
@@ -57,6 +67,7 @@ function freeze() {
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
   clearTimeout(shadowTimer);
+  document.body.classList.remove("jump-shake");
 }
 
 async function saveResult() {
@@ -123,6 +134,8 @@ input.addEventListener("beforeinput", (event) => {
   }
   input.value = buffer;
   input.setSelectionRange(buffer.length, buffer.length);
+  // Manual beforeinput handling must also scroll the wrapped caret into view.
+  input.scrollTop = input.scrollHeight;
   draw();
   if (active && buffer === passage) { freeze(); saveResult(); }
 });
