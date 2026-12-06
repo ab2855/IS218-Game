@@ -4,6 +4,7 @@ const input = $("typing"), status = $("race-status");
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
 let raceId = null, passage = "", buffer = "", events = [], active = false;
 let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
+let composing = false, blockedInput = false;
 let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
 const shadow = $("shadow");
 const faces = Array.from(shadow.querySelectorAll(".scare-face"));
@@ -117,7 +118,7 @@ $("start").addEventListener("click", async () => {
       ? {id: null, passage: $("passage-choice").selectedOptions[0].dataset.passage}
       : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
-    correct = attempts = mistakes = 0; lastScare = null;
+    correct = attempts = mistakes = 0; lastScare = null; composing = blockedInput = false;
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
     active = true; began = performance.now();
     $("stop").disabled = false; $("passage-choice").disabled = true;
@@ -126,37 +127,54 @@ $("start").addEventListener("click", async () => {
   } catch (error) { status.textContent = error.message; $("start").disabled = false; }
 });
 
-input.addEventListener("beforeinput", (event) => {
-  if (!active) { event.preventDefault(); return; }
-  event.preventDefault();
-  if (input.selectionStart !== input.value.length || input.selectionEnd !== input.value.length) {
-    status.textContent = "Edit at the end with Backspace; selection editing is not supported.";
-    input.setSelectionRange(input.value.length, input.value.length); return;
+// Let the browser manage text entry: phone keyboards may commit a whole word,
+// replace a suggestion, or finish composition without a one-character key event.
+// Replay only the changed suffix as the same insert/delete rules the server checks.
+function acceptValue() {
+  if (composing) return;
+  const next = input.value;
+  if (!active || blockedInput) {
+    input.value = buffer; blockedInput = false; return;
   }
-  if (event.inputType === "deleteContentBackward") {
-    if (buffer.length) { buffer = buffer.slice(0, -1); events.push({type: "delete"}); }
-  } else if (event.inputType === "insertText" && event.data && event.data.length === 1 && !event.isComposing) {
+  if (next === buffer) return;
+  let shared = 0;
+  while (shared < buffer.length && shared < next.length && buffer[shared] === next[shared]) shared++;
+  for (let i = buffer.length; i > shared; i--) events.push({type: "delete"});
+  buffer = buffer.slice(0, shared);
+  for (const char of next.slice(shared)) {
     if (!passage.startsWith(buffer)) {
-      status.textContent = "Backspace to remove the wrong character first."; return;
+      status.textContent = "Remove the wrong character before continuing.";
+      break;
     }
-    const char = event.data;
+    if (events.length >= 4999) {
+      stopRace("Too many edits. Start another race; no result was saved."); break;
+    }
     attempts++;
-    if (char === passage[buffer.length]) { correct++; }
+    if (char === passage[buffer.length]) correct++;
     else { mistakes++; scare(); }
     events.push({type: "insert", char}); buffer += char;
-  } else {
-    status.textContent = "Use ordinary keyboard characters and Backspace. Paste and composition are not supported."; return;
   }
   input.value = buffer;
   input.setSelectionRange(buffer.length, buffer.length);
-  // Manual beforeinput handling must also scroll the wrapped caret into view.
   input.scrollTop = input.scrollHeight;
   draw();
   if (active && buffer === passage) { freeze(); saveResult(); }
+}
+
+input.addEventListener("beforeinput", (event) => {
+  blockedInput = !active || ["insertFromPaste", "insertFromDrop", "insertLineBreak", "insertParagraph", "historyUndo", "historyRedo"].includes(event.inputType);
+  if (blockedInput) {
+    event.preventDefault();
+    status.textContent = "Type this paragraph yourself; paste, drop and undo are unavailable.";
+  }
 });
-input.addEventListener("input", () => { input.value = buffer; });
+input.addEventListener("input", (event) => {
+  if (["insertFromPaste", "insertFromDrop"].includes(event.inputType)) blockedInput = true;
+  if (!event.isComposing) acceptValue();
+});
+input.addEventListener("compositionstart", () => { composing = true; });
+input.addEventListener("compositionend", () => { composing = false; acceptValue(); });
 input.addEventListener("paste", (event) => { event.preventDefault(); status.textContent = "Please type the passage; paste does not count."; });
 input.addEventListener("drop", (event) => { event.preventDefault(); });
-input.addEventListener("compositionstart", () => { if (active) stopRace("Composition input is not supported yet. Race canceled without saving."); });
 $("stop").addEventListener("click", () => stopRace("Race stopped. No completed result was saved."));
 $("retry").addEventListener("click", saveResult);

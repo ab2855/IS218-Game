@@ -7,3 +7,13 @@ body.jump-shake>main,body.jump-shake>header,body.jump-shake>footer{animation:scr
 @keyframes screen-jolt{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
 footer{padding:1.5rem 5%;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted);display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}.skip{position:fixed;top:-100px;left:1rem;background:var(--lime);color:#111;padding:.8rem;z-index:50}.skip:focus{top:1rem}@media(max-width:750px){header{align-items:flex-start;flex-direction:column}nav{gap:1rem}.auth-layout,.two-columns{grid-template-columns:1fr;gap:2rem}.auth-layout{padding:0}.stats{gap:.5rem}.stats article{padding:.8rem}.stats strong{font-size:1.5rem}.stats span{font-size:.875rem}main{padding:2rem 5%}.panel{padding:1.3rem}.race-setup{gap:1rem}.race-setup>div{width:100%;flex-basis:100%}.race-setup .checkbox{font-size:.9rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 @media(prefers-reduced-motion:reduce){body.jump-shake>main,body.jump-shake>header,body.jump-shake>footer,.scare-face{animation:none!important;transform:none!important}}
+
+/* Touch controls remain usable at narrow widths without horizontal scrolling. */
+button, .button, select { min-height: 44px; }
+nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.checkbox { min-height: 44px; }
+input, select, textarea { font-size: max(1rem, 16px); }
+@media (max-width: 600px) {
+  .passage { max-height: 10rem; overflow-y: auto; }
+  .typing { min-height: 8rem; max-height: 14rem; }
+}

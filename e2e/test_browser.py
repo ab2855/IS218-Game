@@ -4,6 +4,7 @@ This is automated evidence, not human peer review.
 """
 from pathlib import Path
 import re
+import os
 import threading
 
 import pytest
@@ -37,7 +38,7 @@ def site(tmp_path):
 def session(request):
     ARTIFACTS.mkdir(exist_ok=True)
     with playwright.sync_playwright() as driver:
-        browser = driver.chromium.launch(headless=True)
+        browser = getattr(driver, os.environ.get("BROWSER_ENGINE", "chromium")).launch(headless=True)
         context = browser.new_context(viewport={"width": 1280, "height": 900})
         context.tracing.start(screenshots=True, snapshots=True, sources=True)
         page = context.new_page()
@@ -227,3 +228,57 @@ def test_guest_play_finish_replay_and_stop_without_save_requests(site, session):
     playwright.expect(page.locator("#race-status")).to_contain_text("Race stopped")
     assert api_requests == []
     assert errors == []
+
+
+def test_touch_keyboard_word_commits_and_saved_round_trip(site, session):
+    browser, context, page, errors = session
+    # Touch viewport and browser text insertion, not a physical phone keyboard.
+    touch_context = browser.new_context(
+        viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    touch = touch_context.new_page()
+    try:
+        create_account(touch, site, "touch_user")
+        sign_in(touch, site, "touch_user")
+        touch.get_by_role("link", name="Start a race", exact=True).tap()
+        touch.get_by_role("button", name="Start race", exact=True).tap()
+        typing = touch.get_by_label("Type the passage here", exact=True)
+        playwright.expect(typing).to_be_enabled()
+        typing.tap()
+        passage = touch.locator("#passage").inner_text()
+        # insert_text commits a word at once, unlike press_sequentially.
+        touch.keyboard.insert_text("The ")
+        playwright.expect(typing).to_have_value("The ")
+        # Simulate the composition event sequence used by mobile IMEs.
+        typing.dispatch_event("compositionstart", {"data": ""})
+        typing.evaluate("""el => {
+            el.value = "The hallway";
+            el.dispatchEvent(new InputEvent("input", {
+                bubbles: true, inputType: "insertCompositionText",
+                data: "hallway", isComposing: true}));
+        }""")
+        typing.dispatch_event("compositionend", {"data": "hallway"})
+        playwright.expect(typing).to_have_value("The hallway")
+        # A replacement suggestion rewrites a suffix; every edit is still scored.
+        typing.fill("The hallwax")
+        playwright.expect(touch.locator("#mistakes")).to_have_text("1")
+        typing.fill("The hallway")
+        touch.keyboard.insert_text(passage[len("The hallway"):])
+        playwright.expect(touch).to_have_url(re.compile(r"/results/"))
+        result_url = touch.url
+        touch.get_by_role("button", name="Sign out", exact=True).tap()
+        sign_in(touch, site, "touch_user")
+        saved = touch.get_by_role("link", name="View result", exact=True)
+        playwright.expect(saved).to_have_count(1)
+        saved.tap()
+        playwright.expect(touch).to_have_url(result_url)
+        assert touch.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        touch.screenshot(path=str(ARTIFACTS / "touch-saved-result.png"), full_page=True)
+        # Layout checks cover narrow phone widths; no real device is claimed.
+        for width in (320, 390):
+            touch.set_viewport_size({"width": width, "height": 844})
+            for route in ("/dashboard", "/account", "/race"):
+                touch.goto(site + route)
+                assert touch.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+    finally:
+        touch_context.close()
+    assert errors == [], errors
