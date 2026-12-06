@@ -1,3 +1,25 @@
+# Current checkpoint — Improve and Hand Off (December 6, 2026)
+
+Submission: https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off
+Repository and runnable source: https://github.com/ab2855/IS218-Game
+Issue and real review task: https://github.com/ab2855/IS218-Game/issues/2
+
+Changed: phone word/composition commits now use one textarea-to-event adapter; touch targets are larger; long statistics wrap on mobile WebKit; optional LAN host argument enables same-Wi-Fi demos; launcher errors explain extracting the full ZIP. Signed-in persistence and guest-only temporary results remain distinct. Code: [input fix](https://github.com/ab2855/IS218-Game/commit/1f14b6c4b8f40651a63d211a361d6966b0aba2b1), [WebKit layout fix](https://github.com/ab2855/IS218-Game/commit/3eaf31a1f937d16c0987413892957d66d8163010).
+
+Checked: 26 local server tests passed in 12.93 s. [Initial CI](https://github.com/ab2855/IS218-Game/actions/runs/47693289931) passed Chromium 5/5; WebKit passed 4/5 but caught result-screen overflow. [Retry CI](https://github.com/ab2855/IS218-Game/actions/runs/47693580605) passed both engines: 26 server tests per job and 5 browser scenarios per engine (Chromium 18.75 s; WebKit 23.56 s). The touch scenario simulates word commits/composition and finds the saved result after sign-out/in; it is not a real-phone test. JavaScript syntax, CLI help, missing-files launcher guard and local site targets passed. A 390-pixel browser preview had no page overflow.
+
+Attempted: local browser pytest skipped because Playwright was absent; browser dependency installation failed building greenlet on Windows 32-bit Python. Browser CI supplies Linux x64. Private Canvas pages require NJIT authentication and their extra wording could not be read.
+
+Review: Ashlee confirmed December 6 that a classmate has NOT yet done the full task/retry. Earlier praise in issue #1 is retained without inventing a reviewer, problem or retry. Issue #2 stays open for that human evidence.
+
+Next: classmate signs in, finishes/saves, signs out/in, finds result, checks private history/account changes without coaching; swap roles. Record one actual problem, decision, fix, verification and same reviewer's repeat attempt. Try an actual phone/keyboard and same-Wi-Fi setup; retry a fresh ZIP/double-click launch. Confirm reciprocal career-site link and any Canvas-only mobile/native requirement.
+
+Architecture/pattern/AI: Flask + SQLite owns accounts and results; pure rule functions validate the event stream. The prior Strategy-vs-conditional experiment keeps the simpler conditional for one shipped cooldown. AI assisted code/docs/tests and source comparison; test receipts verify behavior, not real peer feedback. This is a local browser-based web app; no native package, public app deployment or cheat-proof leaderboard is claimed. Creative/career cross-link is on the handoff page. RPS-001 is unchanged. Use the same section link for the December 7 or 10 demo.
+
+---
+
+## Earlier project record (historical; dates/statuses below belong to their earlier stage)
+
 # PanicType — one evolving project record
 
 Owner: Ashlee Borges · Stage: Integrated Build · Updated: 2026-11-30

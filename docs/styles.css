@@ -10,3 +10,8 @@ nav a,.outline,.actions>a,.button,.source a,.callout>a:not(.button),summary,foot
 .checkpoint-note{padding:1.25rem 4.5%;background:#e0e7d1;border-block:1px solid #aab995;font-size:1rem}.checkpoint-note a{font-weight:700;margin-left:.5rem}
 .spec-heading{margin-top:2.5rem;font-size:1.75rem;letter-spacing:-.02em}.spec-list{padding-left:1.5rem}.spec-list li{margin-bottom:1rem}.section#spec{max-width:1100px}.section#spec p{font-size:1rem}.section#spec .heading p{font-size:1rem}.section#spec .eyebrow{font-size:.875rem}.section#spec .callout{margin-bottom:2rem}.section#spec th,.section#spec td{min-width:120px}
 @media(max-width:680px){.checkpoint-note{padding:1rem 6%}.brand small{display:none}.eyebrow{font-size:.8125rem}.terminal-body{padding:1.25rem}.terminal-top{flex-wrap:wrap}.warning{line-height:1.7}.caption{font-size:.8125rem}}
+
+/* Handoff setup commands scroll within the page on phones. */
+#improve-and-hand-off { max-width: 1100px; }
+#improve-and-hand-off pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); background: #edf0e5; font-size: .875rem; }
+#improve-and-hand-off a, #improve-and-hand-off td { overflow-wrap: anywhere; }

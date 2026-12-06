@@ -1,8 +1,10 @@
-# PanicType — Integrated Build
+# PanicType — Improve and Hand Off
 
 A local account-based typing racer for IS218, by Ashlee Borges. Type an exact passage against a 40 WPM computer pacer; optional shadow scares respond to mistakes.
 
-**Submission section:** https://ab2855.github.io/IS218-Game/integrated.html#integrated-build
+**Submission section:** https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off
+
+[Current handoff and peer retry](docs/handoff.html#improve-and-hand-off) · [Open issue #2](https://github.com/ab2855/IS218-Game/issues/2). Earlier Integrated Build evidence below remains historical.
 
 - [Integrated Build source](docs/integrated.html)
 - [Same evolving project record](PROJECT-RECORD.md)
@@ -38,7 +40,7 @@ macOS/Linux: use `python3 -m venv .venv`, then `.venv/bin/python -m pip install 
 
 Click **Play as Guest** on the sign-in page, or open **http://127.0.0.1:4190/guest** while the server is running. No registration is needed. Results stay in the current page and disappear on replay/reload; they are not saved to an account. Sign in for saved results, private history and account updates.
 
-Latest [CI check](https://github.com/ab2855/IS218-Game/actions/runs/46460605674): **26 server tests and 4 browser tests passed**, including guest completion/replay/stop without save requests.
+Historical November 30 [CI check](https://github.com/ab2855/IS218-Game/actions/runs/46460605674): **26 server tests and 4 browser tests passed**, including guest completion/replay/stop without save requests.
 
 ## Connected experience
 
@@ -56,9 +58,9 @@ Typing now wraps into a paragraph in a five-row text area and scrolls to keep yo
 
 ## Rules and limits
 
-Physical-keyboard append/backspace editing only; paste, selection editing, Delete and composition are unsupported in this version. Wrong inserted characters count as mistakes and must be removed before continuing. Deletion does not erase previous attempts. WPM counts all correct inserted attempts / 5 / minutes; accuracy is correct / all inserted attempts. Retyped correct characters count again. Outcomes compare server duration with passage length / 5 / 40 * 60 seconds. Exact equal durations tie. Stop or more than 180 seconds does not save a completed result.
+Physical and phone keyboard commits are supported through browser-managed textarea input. Word suggestions and replacement edits are replayed into insert/delete events. Paste/drop and undo are blocked; phone/device verification is still pending. Wrong inserted characters count as mistakes and must be removed before continuing. Deletion does not erase previous attempts. WPM counts all correct inserted attempts / 5 / minutes; accuracy is correct / all inserted attempts. Retyped correct characters count again. Outcomes compare server duration with passage length / 5 / 40 * 60 seconds. Exact equal durations tie. Stop or more than 180 seconds does not save a completed result.
 
-Server timing includes request/network overhead. Browser event evidence can be fabricated, so this is not a cheat-proof leaderboard. Public multiplayer, rankings and mobile/input-method support are deferred. Session lifetime is 30 minutes from login. A save failure offers a retry for the same race.
+Server timing includes request/network overhead. Browser event evidence can be fabricated, so this is not a cheat-proof leaderboard. Public multiplayer and rankings are deferred. Mobile layout and committed-input checks are automated; physical phone keyboards still need a real test. Session lifetime is 30 minutes from login. A save failure offers a retry for the same race.
 
 ## Latest interface check
 
@@ -85,3 +87,22 @@ Local classroom build: run.py binds to loopback with debug off. Public hosting w
 ## Sources and assistance
 
 Original research sources and dates remain on the research site. [Flask-Login session management](https://flask-login.readthedocs.io/en/latest/) and [Flask-WTF CSRF](https://flask-wtf.readthedocs.io/en/1.2.x/csrf/) were rechecked November 30. ChatGPT assisted with implementation, tests and documentation. Ashlee supplied the concept and still needs to review/explain the code. Positive classmate concept feedback is recorded; human task-based gameplay testing/retry is not yet claimed. RPS-001 remains separate and unchanged.
+
+
+## December 6 handoff: mobile web app
+
+This is a browser-based web application, not an App Store package or standalone executable. Public course instructions allow local setup; extra Canvas-only requirements remain unverified. Use the signed-in journey for saved results; guest practice does not meet the account/history requirement by itself.
+
+For an optional same-Wi-Fi phone demo, stop the regular server and run:
+
+```powershell
+.\.venv\Scripts\python.exe run.py --host 0.0.0.0
+```
+
+On Windows run `ipconfig` and find the active Wi-Fi IPv4 address. Open `http://COMPUTER-IP:4190` on the phone. Do not use 127.0.0.1 on the phone: that means the phone itself. Use throwaway demo credentials for local HTTP. Campus isolation or firewall rules may block the connection. Tap the typing area after Start to open the soft keyboard. Regular startup remains computer-only.
+
+Actual December 6 local checks: **26 server tests passed**; JavaScript syntax and CLI help succeeded. Local browser pytest initially skipped (Playwright absent); GitHub CI installs Chromium/WebKit. Observed CI retry [47693580605](https://github.com/ab2855/IS218-Game/actions/runs/47693580605): **26 server tests and 5 browser scenarios passed in each of Chromium and WebKit**. First-run WebKit result overflow was fixed and retried. Latest receipts and pending human/phone checks: [Improve and Hand Off](docs/handoff.html#checks). Real reviewer task and retry are **not yet recorded**.
+
+Local browser installation was attempted but failed building greenlet in the current Windows 32-bit Python environment. The game/server tests still run; browser CI uses Linux x64. Use supported 64-bit Python for local browser checks.
+
+Run browser checks with `python -m pip install -r requirements-browser.txt`, `python -m playwright install chromium webkit`, and `python -m pytest e2e -v -p no:cacheprovider`. Set `BROWSER_ENGINE=webkit` in your shell to select WebKit; otherwise Chromium is used. CI uploads screenshots, traces and JUnit results for 30 days. These are synthetic browser checks, not a human peer or physical-phone test.

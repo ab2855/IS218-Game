@@ -1,3 +1,17 @@
+# Latest browser playthrough — December 6, 2026
+
+[Improve and Hand Off](https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off) · [Passing CI 47693580605](https://github.com/ab2855/IS218-Game/actions/runs/47693580605) · [Human review still open](https://github.com/ab2855/IS218-Game/issues/2).
+
+Observed: 5 scenarios passed in Chromium (18.75 s) and WebKit (23.56 s). Each job also passed all 26 server tests. Added touch-viewport word/composition commits, replacement correction, complete server save, sign-out/in and return to the same result; narrow history/account/race layouts at 320/390 pixels. Browser source: [e2e/test_browser.py](e2e/test_browser.py).
+
+Initial CI found result statistics overflow in mobile WebKit; CSS grid shrinking/wrapping fixed it and the same test passed on retry. See [initial failure](https://github.com/ab2855/IS218-Game/actions/runs/47693289931) and [fix](https://github.com/ab2855/IS218-Game/commit/3eaf31a1f937d16c0987413892957d66d8163010).
+
+This is automated evidence. Composition events are simulated; no actual phone keyboard, human classmate or coached/uncoached human retry is claimed. Ashlee confirmed the real review is not yet done. Each CI job uploads synthetic screenshots, a touch trace and JUnit evidence for 30 days. Local browser dependencies could not install under Windows 32-bit Python (greenlet build failure); the browser checks ran in Linux x64 CI.
+
+---
+
+## Earlier playthrough record (historical)
+
 # Automated browser playthrough — November 30, 2026
 
 **Observed result:** 2 browser tests passed in 9.92 seconds; 25 server/rule regression tests passed in 3.80 seconds in the same GitHub Actions run.

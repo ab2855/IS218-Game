@@ -1,3 +1,33 @@
+# Latest checks — December 6, 2026
+
+Commit tested: [3eaf31a1f937d16c0987413892957d66d8163010](https://github.com/ab2855/IS218-Game/commit/3eaf31a1f937d16c0987413892957d66d8163010).
+[Passing cross-browser CI run 47693580605](https://github.com/ab2855/IS218-Game/actions/runs/47693580605).
+
+| Check | Observed outcome |
+| --- | --- |
+| Local .venv Python: pytest tests -q -p no:cacheprovider | 26 passed in 12.93 s |
+| CI Chromium job 146221363974: server tests | 26 passed in 3.68 s |
+| CI Chromium: browser walkthrough | 5 passed in 18.75 s |
+| CI WebKit job 146221364246: server tests | 26 passed in 5.12 s |
+| CI WebKit: browser walkthrough | 5 passed in 23.56 s |
+| node --check panictype/static/race.js | Exit 0 |
+| .venv Python run.py --help | Exit 0; optional --host shown |
+| Launcher copy in a folder without project files, invoked with cmd and input to pass pause | Extract All / keep requirements.txt, run.py, panictype together message observed |
+| python scripts/check_site.py | PASS: four HTML pages; all local file/fragment targets resolve |
+| Local handoff browser preview at 390 x 844 | Rendered; page width 375 <= viewport 390; no horizontal page overflow |
+
+Five browser scenarios: complete account/race/history/password journey (including second account and all-session revocation); keyboard/narrow layout; wrapped typing/reduced motion/photo load; guest finish/replay/stop with no save API; touch viewport word commit/composition/suffix replacement, sign-out/in and same result, plus account/history/race at 320 and 390 pixels.
+
+CI screenshots, traces and JUnit receipts are uploaded separately for each engine, retention 30 days. Synthetic accounts and temporary databases only. The initial [run 47693289931](https://github.com/ab2855/IS218-Game/actions/runs/47693289931) passed Chromium 5/5 but WebKit 4/5: result-screen overflow. The CSS fix was verified by the passing retry; the failure has not been hidden.
+
+Attempted locally: browser pytest skipped (Playwright absent). Installing requirements-browser.txt then failed building greenlet under Windows 32-bit Python; no local browser pass is claimed. CI uses supported Linux x64 and installs both engines.
+
+Not observed: real classmate full task/retry (Ashlee confirmed not yet), physical Android/iPhone soft keyboard, actual same-Wi-Fi phone access, native installation, fresh ZIP/double-click setup, full external-link/reciprocal career-link verification. Public course source accepts a local web app; private Canvas-specific mobile/native wording remains unverified. Next steps and reviewer task: [issue #2](https://github.com/ab2855/IS218-Game/issues/2).
+
+---
+
+## Historical check receipts
+
 # Check receipts — updated 2026-11-19
 
 Scope: Plan-stage static research documentation. No playable game or account backend.
