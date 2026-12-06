@@ -4,22 +4,49 @@
 <header><a class="brand" href="index.html"><b>P_</b> PANICTYPE <small>/ HANDOFF</small></a><nav aria-label="Research navigation"><a href="index.html">Research</a><a href="spec.html">SPEC</a><a href="integrated.html#integrated-build">Build</a></nav><a class="outline" href="https://github.com/ab2855/IS218-Game">GitHub</a></header>
 <main><section class="section" id="improve-and-hand-off">
 <div class="heading"><p class="eyebrow">IS218 / IMPROVE AND HAND OFF / DECEMBER 6, 2026</p><h1>Race. Save.<br>Find it again.</h1><p class="lead">A browser-based typing racer with optional scares, private account history and a reproducible local setup.</p><p>The audience is classmates who want a short typing challenge. The promise: sign in, complete a race, save a server-calculated result, find it after signing back in, and update your own account.</p></div>
-<div class="actions"><a class="button" href="https://github.com/ab2855/IS218-Game/archive/refs/heads/main.zip">Download app source</a><a href="https://github.com/ab2855/IS218-Game#open-the-app-on-windows">Setup instructions</a><a href="https://github.com/ab2855/IS218-Game/issues/2">Fix and reviewer retry issue</a><a href="https://github.com/ab2855/IS218-Game/actions/runs/47693580605">Current automated checks</a><a href="https://github.com/ab2855/IS218-Game/blob/main/PROJECT-RECORD.md">Same project record</a></div>
+<div class="actions"><a class="button" href="https://github.com/ab2855/IS218-Game/archive/refs/heads/main.zip">Download game files</a><a href="#setup">How to play</a><a href="https://github.com/ab2855/IS218-Game/issues/2">Fix and reviewer retry issue</a><a href="https://github.com/ab2855/IS218-Game/actions/runs/47693580605">Current automated checks</a><a href="https://github.com/ab2855/IS218-Game/blob/main/PROJECT-RECORD.md">Same project record</a></div>
 <aside class="callout"><h2 style="font-size:1.75rem">Current status</h2><p><strong>Implemented:</strong> accounts, exact-passage races, server-owned saved results, private history, display-name and password updates, guest practice, wrapped text entry, optional effects, mobile input handling and CI.</p><p><strong>Observed checks:</strong> 26 server tests passed locally on December 6. CI retry 47693580605 passed: 26 server tests and all 5 browser scenarios in each of Chromium and WebKit.</p><p><strong>Still required:</strong> an uncoached real-classmate task, a meaningful problem they report, their repeat attempt after a fix, and an actual phone test. The earlier classmate liked the idea; that is feedback, not evidence of this full task. <a href="https://github.com/ab2855/IS218-Game/issues/1">Original feedback</a>. Neither AI nor automated browser tests count as a human reviewer.</p></aside>
 
-<h2 class="spec-heading" id="setup">Run the app</h2>
-<ol class="spec-list"><li>Install Python 3.12 or newer. On Windows, enable Add Python to PATH.</li><li>Download the source ZIP, right-click it and choose <strong>Extract All</strong>. Open the extracted folder containing <strong>requirements.txt</strong>, <strong>run.py</strong> and <strong>panictype</strong>. Do not run inside the ZIP.</li><li>On Windows, double-click <strong>start-game.cmd</strong>. It creates a virtual environment and downloads dependencies on the first launch. Keep its terminal open.</li><li>Open <strong>http://127.0.0.1:4190</strong> on that computer. Choose Create account for the assessed journey. Guest practice deliberately does not save results.</li><li>Stop with Ctrl+C. Restart from the same folder; accounts/results remain in the ignored <strong>instance</strong> folder. Do not delete it if you want to retain records.</li></ol>
-<p>Manual PowerShell setup from the extracted repository folder:</p><pre><code>python -m venv .venv
+<h2 class="spec-heading" id="setup">Play on your Windows computer</h2>
+<p>The game runs on your computer and opens in your browser.</p>
+<ol class="spec-list">
+<li><strong>Install Python 3.12 or newer.</strong> During installation, check <strong>Add Python to PATH</strong>. Skip this if Python is already installed.</li>
+<li><strong><a href="https://github.com/ab2855/IS218-Game/archive/refs/heads/main.zip">Download the game ZIP</a>.</strong></li>
+<li><strong>Extract it.</strong> Right-click the ZIP → <strong>Extract All</strong> → <strong>Extract</strong>.</li>
+<li><strong>Start the game.</strong> Open the extracted folder and double-click <strong>start-game.cmd</strong>. Wait for setup.</li>
+<li><strong>Open <a href="http://127.0.0.1:4190">http://127.0.0.1:4190</a></strong> in your browser.</li>
+<li><strong>Play.</strong> Create an account to save scores, or choose <strong>Play as Guest</strong> to practice.</li>
+</ol>
+<p><strong>Keep the black terminal window open while playing.</strong> To play again later, repeat steps 4–5. Saved scores stay on this computer.</p>
+<details><summary>Having trouble?</summary><ul class="spec-list">
+<li><strong>“requirements.txt” is missing:</strong> extract the whole ZIP first. Do not open the launcher from inside the ZIP.</li>
+<li><strong>“Site can’t be reached”:</strong> start the game first and keep its terminal open.</li>
+<li><strong>Still stuck?</strong> Keep the error message and share its exact wording.</li>
+</ul></details>
+<details><summary>Manual setup / Mac / Linux</summary>
+<p>Windows: open PowerShell in the extracted game folder and run each line:</p>
+<pre><code>python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe run.py</code></pre>
-<p>macOS/Linux: use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code> and <code>.venv/bin/python run.py</code>.</p>
-<p><strong>Hosting choice:</strong> GitHub Pages publishes this research site. The Flask application runs locally with SQLite; it is not a publicly hosted game. A ZIP contains source, not a standalone executable.</p>
+<p>Mac/Linux: open Terminal in the game folder and run:</p>
+<pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run.py</code></pre>
+<p>Then open http://127.0.0.1:4190. Keep the terminal open.</p></details>
 
-<h2 class="spec-heading" id="mobile">Mobile and “an app”</h2>
-<p>This is a <strong>web application</strong>: it runs in a browser on a computer or phone connected to the running server. It is not an App Store/Android package. The public project guide explicitly permits a local application and does not state a separate native-app requirement. Private Canvas pages redirected to NJIT sign-in on December 6, so additional Canvas-specific wording remains unverified.</p>
-<p>For a phone demo, keep the computer and phone on the same trusted Wi-Fi. Stop the existing server, then run:</p><pre><code>.\.venv\Scripts\python.exe run.py --host 0.0.0.0</code></pre>
-<p>Use <code>ipconfig</code> on Windows to find that computer's active Wi-Fi IPv4 address. On the phone open <strong>http://COMPUTER-IP:4190</strong>, replacing COMPUTER-IP with that address. A phone's 127.0.0.1 points to the phone itself. Use throwaway demo credentials on this local HTTP connection. Network isolation/firewall rules may block this; no phone connection is claimed until tried. Return to the regular launcher for a computer-only session.</p>
-<p>Controls have 44-pixel minimum touch heights, typing wraps, and phone word/composition commits are reconciled into the same server-checked events. Tap the typing area after starting to open the phone keyboard. Browser emulation checks widths of 320 and 390 pixels; it cannot prove a real keyboard, device, Wi-Fi connection or installation experience works.</p>
+<h2 class="spec-heading" id="mobile">Can I play on my phone?</h2>
+<p>Yes, through a browser connected to the running game on your computer. A real-phone test is still pending.</p>
+<details><summary>Phone setup (optional)</summary>
+<ol class="spec-list">
+<li>Connect your phone and computer to the same trusted Wi-Fi.</li>
+<li>Stop the game with Ctrl+C. Open PowerShell in the extracted game folder and run:<pre><code>.\.venv\Scripts\python.exe run.py --host 0.0.0.0</code></pre></li>
+<li>Run <code>ipconfig</code>. Find the <strong>IPv4 Address</strong> under your active Wi-Fi connection.</li>
+<li>On your phone, open <strong>http://YOUR-IP:4190</strong>. Replace YOUR-IP with that address. Tap the typing box after starting a race.</li>
+</ol>
+<p>Use a throwaway demo account. School Wi-Fi or firewall rules may block the connection. Use the regular launcher next time for computer-only play.</p></details>
+<details><summary>Does this count as an app?</summary>
+<p>This is a <strong>web app</strong>, not an App Store download. The public course guide allows a local app. Any extra Canvas-only requirement for a separate installed app is still unverified.</p>
+<p>GitHub Pages displays the research site. Your computer runs the game and stores its scores. Phone-sized browser checks passed; a physical-phone check has not happened yet.</p></details>
 
 <h2 class="spec-heading" id="fix">One meaningful improvement</h2>
 <p><strong>Before:</strong> the input code accepted only single-character insertText events and canceled composition. A phone keyboard can commit a whole word or use composition. A responsive layout alone did not resolve this.</p>
@@ -35,7 +62,7 @@
 <tr><td>Research-page links</td><td><strong>Observed:</strong> local HTML file/fragment targets passed validation. The handoff preview rendered at 390 pixels with no horizontal page overflow. Deployment will be checked after publishing; external URLs and reciprocal career link are not all verified.</td></tr>
 <tr><td>Real peer and physical phone</td><td><strong>Planned, not yet observed:</strong> task and retry below. Chromium/WebKit emulation is not physical Chrome/Safari certification.</td></tr>
 </tbody></table></div>
-<p>Reproduce checks from the repository folder (browser tests need a supported 64-bit Python/browser environment; CI uses Linux x64):</p><pre><code>.\.venv\Scripts\python.exe -m pip install -r requirements-browser.txt
+<details><summary>Technical details: run the automated checks</summary><p>Use a supported 64-bit Python/browser environment. CI uses Linux x64.</p><pre><code>.\.venv\Scripts\python.exe -m pip install -r requirements-browser.txt
 .\.venv\Scripts\python.exe -m playwright install chromium webkit
 .\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider
 .\.venv\Scripts\python.exe -m pytest e2e -v -p no:cacheprovider
@@ -44,7 +71,7 @@ $env:BROWSER_ENGINE = "webkit"
 Remove-Item Env:BROWSER_ENGINE
 python scripts/check_site.py
 node --check panictype/static/race.js</code></pre>
-<p><a href="https://github.com/ab2855/IS218-Game/blob/main/.github/workflows/browser-playthrough.yml">CI configuration</a> uses Python 3.12, Ubuntu 24.04 and both browser engines. Each run uploads synthetic screenshots, traces and JUnit receipts for 30 days. The tests create temporary accounts/databases, not real student data.</p>
+<p><a href="https://github.com/ab2855/IS218-Game/blob/main/.github/workflows/browser-playthrough.yml">CI configuration</a> uses Python 3.12, Ubuntu 24.04 and both browser engines. Each run uploads synthetic screenshots, traces and JUnit receipts for 30 days. The tests create temporary accounts/databases, not real student data.</p></details>
 
 <h2 class="spec-heading" id="review">Give this task to a classmate</h2>
 <p><strong>Owner:</strong> provide the setup link and a running app, then let the reviewer try without navigation coaching. Ask permission before enabling effects; they default off. Swap roles afterward.</p>
