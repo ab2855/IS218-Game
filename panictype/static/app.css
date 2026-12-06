@@ -17,3 +17,8 @@ input, select, textarea { font-size: max(1rem, 16px); }
   .passage { max-height: 10rem; overflow-y: auto; }
   .typing { min-height: 8rem; max-height: 14rem; }
 }
+
+/* Grid items must shrink even for long speed/accuracy values in mobile WebKit. */
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats article { min-width: 0; }
+.stats strong { overflow-wrap: anywhere; }

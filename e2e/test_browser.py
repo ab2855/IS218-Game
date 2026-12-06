@@ -235,7 +235,9 @@ def test_touch_keyboard_word_commits_and_saved_round_trip(site, session):
     # Touch viewport and browser text insertion, not a physical phone keyboard.
     touch_context = browser.new_context(
         viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    touch_context.tracing.start(screenshots=True, snapshots=True, sources=True)
     touch = touch_context.new_page()
+    touch.on("pageerror", lambda error: errors.append(str(error)))
     try:
         create_account(touch, site, "touch_user")
         sign_in(touch, site, "touch_user")
@@ -280,5 +282,7 @@ def test_touch_keyboard_word_commits_and_saved_round_trip(site, session):
                 touch.goto(site + route)
                 assert touch.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
     finally:
+        touch.screenshot(path=str(ARTIFACTS / "touch-final.png"), full_page=True)
+        touch_context.tracing.stop(path=str(ARTIFACTS / "touch-trace.zip"))
         touch_context.close()
     assert errors == [], errors
