@@ -41,3 +41,6 @@ body.light-pulse .light-wash { animation: gentle-light 3500ms ease-in-out infini
   .letters-moving .passage-letter, body.light-pulse .light-wash { animation: none !important; transform: none !important; }
   .light-wash { opacity: 0 !important; }
 }
+
+/* Hidden controls must stay hidden even when button classes set display. */
+[hidden] { display: none !important; }

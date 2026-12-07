@@ -79,6 +79,7 @@ def test_browser_complete_account_race_history_and_password(site, session):
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
+    playwright.expect(page.locator("#retry")).to_be_hidden()
     passage = page.locator("#passage").inner_text()
     assert passage.startswith("The hallway")
     # A real keyboard insertion drives beforeinput and the rendered feedback.
