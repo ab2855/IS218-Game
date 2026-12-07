@@ -75,7 +75,6 @@ def test_browser_complete_account_race_history_and_password(site, session):
     sign_in(page, site, "browser_alice")
     playwright.expect(page.get_by_text("Your first finish is waiting.", exact=True)).to_be_visible()
     page.get_by_role("link", name="Start a race", exact=True).click()
-    page.get_by_label("Shadow scares", exact=True).check()
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
@@ -183,7 +182,6 @@ def test_wrapped_typing_and_reduced_motion(site, session):
     page.set_viewport_size({"width": 390, "height": 844})
     page.emulate_media(reduced_motion="reduce")
     page.get_by_role("link", name="Start a race", exact=True).click()
-    page.get_by_label("Shadow scares", exact=True).check()
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
@@ -294,7 +292,6 @@ def test_clean_words_roam_mistake_shake_and_finish(site, session):
     create_account(page, site, "roaming_user")
     sign_in(page, site, "roaming_user")
     page.goto(site + "/race")
-    page.get_by_label("Shadow scares", exact=True).check()
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
@@ -317,10 +314,6 @@ def test_clean_words_roam_mistake_shake_and_finish(site, session):
         return text.left >= stage.left && text.right <= stage.right + 1 &&
                text.top >= stage.top && text.bottom <= stage.bottom + 1;
     }""")
-    page.get_by_label("Moving letters", exact=True).uncheck()
-    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
-    page.get_by_label("Moving letters", exact=True).check()
-    typing.focus()
     typing.press_sequentially("x")  # Expected next character is a space.
     playwright.expect(page.locator("#mistakes")).to_have_text("1")
     playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
@@ -345,8 +338,6 @@ def test_reduced_motion_prevents_roaming(site, session):
     typing.press_sequentially("The hallway")
     playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
     assert page.locator("#passage").evaluate("el => getComputedStyle(el).transform") == "none"
-    page.get_by_label("Shadow scares", exact=True).check()
-    page.get_by_label("Gentle light pulse", exact=True).check()
     typing.press_sequentially("x")
     assert page.locator(".light-wash").evaluate("el => getComputedStyle(el).animationName") == "none"
     assert page.locator("main").evaluate("el => getComputedStyle(el).animationName") == "none"
@@ -358,7 +349,6 @@ def test_all_five_supplied_scare_images_rotate(site, session):
     browser, context, page, errors = session
     page.clock.install()
     page.goto(site + "/guest")
-    page.get_by_label("Shadow scares", exact=True).check()
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
@@ -376,90 +366,41 @@ def test_all_five_supplied_scare_images_rotate(site, session):
     assert errors == [], errors
 
 
-def test_two_second_photo_five_more_shake_pulse_and_immediate_stop(site, session):
+def test_short_photo_then_five_second_shake_and_pulse(site, session):
     from datetime import datetime, timezone
-    browser, context, page, errors = session
-    # Freeze the browser clock so effect boundary checks are deterministic.
+    _, _, page, errors = session
     page.clock.install(time=datetime(2030, 1, 1, tzinfo=timezone.utc))
     page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
     page.goto(site + "/guest")
-    pulse = page.get_by_label("Gentle light pulse", exact=True)
-    playwright.expect(pulse).not_to_be_checked()
-    page.get_by_label("Shadow scares", exact=True).check()
-    pulse.check()
-    page.get_by_role("button", name="Start race", exact=True).click()
-    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(page.get_by_role("checkbox")).to_have_count(1)
+    playwright.expect(page.get_by_label("Sound", exact=True)).to_be_visible()
+    playwright.expect(page.locator("#danger-panel")).to_have_count(0)
+    page.locator("#start").click()
+    typing = page.locator("#typing")
     typing.press_sequentially("x")
     playwright.expect(page.locator("#shadow")).to_be_visible()
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("light-pulse"))
+    page.clock.fast_forward(1199)
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    page.clock.fast_forward(1)
+    playwright.expect(page.locator("#shadow")).to_be_hidden()
     playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
     playwright.expect(page.locator("body")).to_have_class(re.compile("light-pulse"))
-    assert page.locator(".light-wash").evaluate("el => getComputedStyle(el).animationDuration") == "3.5s"
-    page.clock.fast_forward(1900)
-    playwright.expect(page.locator("#shadow")).to_be_visible()
-    # A new mistake during an active effect cannot restart or extend it.
+    assert page.locator(".light-wash").evaluate("el => getComputedStyle(el).animationDuration") == "2s"
     typing.press("Backspace")
     typing.press_sequentially("x")
-    page.clock.fast_forward(200)
-    playwright.expect(page.locator("#shadow")).to_be_hidden()
+    page.clock.fast_forward(4999)
     playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
-    page.clock.fast_forward(4700)
-    playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
-    page.clock.fast_forward(300)
+    page.clock.fast_forward(1)
     playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake|light-pulse"))
     typing.press("Backspace")
     typing.press_sequentially("x")
     playwright.expect(page.locator("#shadow")).to_be_visible()
-    # Keyboard toggles work while the screen moves; pointer stability is intentionally absent.
-    pulse.focus()
-    pulse.press("Space")
-    playwright.expect(page.locator("body")).not_to_have_class(re.compile("light-pulse"))
-    page.get_by_label("Shadow scares", exact=True).focus()
-    page.get_by_label("Shadow scares", exact=True).press("Space")
+    page.locator("#stop").focus()
+    page.locator("#stop").press("Enter")
     playwright.expect(page.locator("#shadow")).to_be_hidden()
-    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake"))
-    page.get_by_role("button", name="Stop", exact=True).click()
-    page.clock.fast_forward(8000)
     playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake|light-pulse"))
-    assert errors == [], errors
-
-
-def test_shadow_approaches_retreats_caps_and_resets(site, session):
-    browser, context, page, errors = session
-    page.goto(site + "/guest")
-    page.get_by_role("button", name="Start race", exact=True).click()
-    typing = page.get_by_label("Type the passage here", exact=True)
-    playwright.expect(typing).to_be_enabled()
-    meter = page.locator("#danger-meter")
-    playwright.expect(meter).to_have_js_property("value", 20)
-    typing.press_sequentially("The hallway")
-    playwright.expect(meter).to_have_js_property("value", 4)
-    playwright.expect(typing).to_be_focused()
-    typing.press_sequentially("x")
-    playwright.expect(meter).to_have_js_property("value", 24)
-    playwright.expect(page.locator("#mistakes")).to_have_text("1")
-    typing.fill("")
-    typing.press_sequentially("The hallway")
-    # Repeating already rewarded words does not push the shadow farther back.
-    playwright.expect(meter).to_have_js_property("value", 24)
-    typing.press_sequentially(" sparkled")
-    playwright.expect(meter).to_have_js_property("value", 16)
-    for unused in range(6):
-        typing.press_sequentially("x")
-        typing.press("Backspace")
-    playwright.expect(meter).to_have_js_property("value", 100)
-    playwright.expect(page.locator("#danger-state")).to_contain_text("Very close")
-    playwright.expect(typing).to_be_enabled()
-    page.get_by_label("Approaching shadow", exact=True).uncheck()
-    playwright.expect(page.locator("#danger-panel")).to_be_hidden()
-    page.get_by_label("Approaching shadow", exact=True).check()
-    playwright.expect(page.locator("#danger-panel")).to_be_visible()
-    page.get_by_role("button", name="Stop", exact=True).click()
-    page.get_by_role("button", name="Start race", exact=True).click()
-    playwright.expect(meter).to_have_js_property("value", 20)
-    typing.press_sequentially(page.locator("#passage").inner_text(), delay=2)
-    playwright.expect(page.locator("#guest-result")).to_be_visible()
-    playwright.expect(meter).to_have_js_property("value", 0)
-    assert errors == [], errors
+    assert not errors
 
 
 def test_race_music_follows_sound_and_race_lifecycle(site, session):
@@ -472,7 +413,6 @@ def test_race_music_follows_sound_and_race_lifecycle(site, session):
     page.locator("#start").click()
     page.wait_for_function("() => !document.querySelector('#race-music').paused")
     page.wait_for_function("() => document.querySelector('#race-music').currentTime > 0")
-    assert not page.locator("#scares").is_checked()
     page.locator("#sound").uncheck()
     assert music.evaluate("(audio) => audio.paused")
     page.locator("#sound").check()
@@ -498,10 +438,8 @@ def test_scream_only_during_scare_and_mutes_immediately(site, session):
     page.locator("#sound").check()
     page.locator("#start").click()
     typing = page.locator("#typing")
-    typing.press_sequentially("x")
+    typing.press_sequentially("The hallway")
     assert scream.evaluate("(a) => a.paused")
-    typing.press("Backspace")
-    page.locator("#scares").check()
     typing.press_sequentially("x")
     page.wait_for_function("() => document.querySelector('#jump-sound').currentTime > 0")
     page.locator("#sound").focus()
