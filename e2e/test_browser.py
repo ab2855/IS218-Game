@@ -486,3 +486,30 @@ def test_race_music_follows_sound_and_race_lifecycle(site, session):
     page.locator("#guest-result").wait_for(state="visible")
     assert music.evaluate("(audio) => audio.paused && audio.currentTime === 0")
     assert not errors
+
+
+def test_scream_only_during_scare_and_mutes_immediately(site, session):
+    _, _, page, errors = session
+    if os.environ.get("BROWSER_ENGINE") == "webkit":
+        pytest.skip("Real audio playback is unresolved in Linux WebKit; Chromium exercises playback.")
+    page.goto(site + "/guest")
+    scream = page.locator("#jump-sound")
+    assert scream.evaluate("(a) => a.paused && !a.loop")
+    page.locator("#sound").check()
+    page.locator("#start").click()
+    typing = page.locator("#typing")
+    typing.press_sequentially("x")
+    assert scream.evaluate("(a) => a.paused")
+    typing.press("Backspace")
+    page.locator("#scares").check()
+    typing.press_sequentially("x")
+    page.wait_for_function("() => document.querySelector('#jump-sound').currentTime > 0")
+    page.locator("#sound").focus()
+    page.locator("#sound").press("Space")
+    assert scream.evaluate("(a) => a.paused && a.currentTime === 0")
+    page.locator("#sound").press("Space")
+    assert scream.evaluate("(a) => a.paused")
+    page.locator("#stop").focus()
+    page.locator("#stop").press("Enter")
+    assert scream.evaluate("(a) => a.paused && a.currentTime === 0")
+    assert not errors

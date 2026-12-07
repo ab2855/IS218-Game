@@ -17,3 +17,7 @@ These replace the two earlier Unsplash mask photos. Their credits remain in Git 
 
 ## Race music (December 7)
 Ashlee supplied `xtremefreddy-game-music-loop-7-145285.mp3` in a ZIP. Bundled unchanged as `panictype/static/audio/race-music.mp3`. Original source/license was not included and has not been independently verified. It loops during active races at 25% volume, follows the Sound checkbox, and stops/resets at race end. Music is independent of the Shadow scares checkbox. The previously requested separate scream file has not been integrated.
+
+
+## Jumpscare sound (December 7)
+Ashlee supplied `universfield-male-death-scream-123078.mp3` in a ZIP; bundled unchanged as `panictype/static/audio/jump-scare.mp3`. Source/license documentation was not supplied or independently verified. Replaces the synthesized tone. Plays once per accepted scare, for at most the 2-second photo interval; Sound off, scares off, stop and race completion stop it immediately. Background music remains independent. No loop on the scream.

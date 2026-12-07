@@ -14,9 +14,13 @@ let letterNodes = [];
 let danger = 20, rewardedWords = new Set(), cleanWordBounds = new Map();
 const PHOTO_MS = 2000, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
-let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
+let lastScare = null, shadowTimer = null, faceIndex = 0;
 // Background music is independent of scares and follows the shared Sound switch.
 const music = $("race-music");
+const scream = $("jump-sound");
+scream.volume = 0.5;
+// The scream never loops and only accompanies the visible scare photo.
+function stopScream() { scream.pause(); scream.currentTime = 0; }
 music.volume = 0.25;
 function syncMusic() {
   if (active && $("sound").checked) {
@@ -94,6 +98,7 @@ function draw() {
 // 6. SCARE EFFECTS — 2 seconds of photo + 5 more seconds of shaking; no overlapping scares.
 function stopEffects() {
   clearTimeout(shadowTimer); clearTimeout(shakeTimer);
+  stopScream();
   shadow.hidden = true;
   document.body.classList.remove("jump-shake", "light-pulse");
 }
@@ -110,17 +115,14 @@ function scare() {
   document.body.classList.toggle("light-pulse", $("light-pulse").checked);
   clearTimeout(shadowTimer);
   shadowTimer = setTimeout(() => {
+    stopScream();
     shadow.hidden = true;
   }, PHOTO_MS);
   clearTimeout(shakeTimer);
   shakeTimer = setTimeout(stopEffects, EFFECT_MS);
-  if ($("sound").checked && soundContext) {
-    const oscillator = soundContext.createOscillator(), gain = soundContext.createGain();
-    oscillator.frequency.value = 120;
-    gain.gain.setValueAtTime(0.035, soundContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, soundContext.currentTime + 0.12);
-    oscillator.connect(gain).connect(soundContext.destination);
-    oscillator.start(); oscillator.stop(soundContext.currentTime + 0.13);
+  if ($("sound").checked) {
+    stopScream();
+    scream.play().catch(() => { /* Audio restrictions must not block the race. */ });
   }
 }
 
@@ -207,12 +209,7 @@ $("start").addEventListener("click", async () => {
   $("start").disabled = true; $("retry").hidden = true;
   status.textContent = "Preparing your race…";
   $("guest-result").hidden = true;
-  if ($("scares").checked && $("sound").checked) {
-    try {
-      soundContext = soundContext || new (window.AudioContext || window.webkitAudioContext)();
-      await soundContext.resume();
-    } catch { soundContext = null; }
-  }
+
   try {
     const result = guest
       ? {id: null, passage: $("passage-choice").selectedOptions[0].dataset.passage}
@@ -283,8 +280,8 @@ input.addEventListener("drop", (event) => { event.preventDefault(); });
 $("approaching-shadow").addEventListener("change", renderDanger);
 renderDanger();
 
-$("sound").addEventListener("change", syncMusic);
-window.addEventListener("pagehide", () => music.pause());
+$("sound").addEventListener("change", () => { syncMusic(); if (!$("sound").checked) stopScream(); });
+window.addEventListener("pagehide", () => { music.pause(); stopScream(); });
 
 // 13. EFFECT SWITCHES — users can immediately stop a running effect.
 $("moving-letters").addEventListener("change", updateLetterMotion);
