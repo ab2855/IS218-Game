@@ -125,6 +125,7 @@ function scare() {
 // 7. INDEPENDENT LETTER MOTION — two clean words enable it; errors and reduced motion stop it.
 function stopLetterMotion() {
   $("passage").classList.remove("letters-moving");
+  $("behind-warning").hidden = true;
 }
 
 function updateLetterMotion() {
@@ -133,6 +134,8 @@ function updateLetterMotion() {
   const allowed = active && passage.startsWith(buffer) &&
     cleanWords >= 2 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("passage").classList.toggle("letters-moving", allowed);
+  // Three clean completed words reveal a visual distraction without capturing input.
+  $("behind-warning").hidden = !(active && passage.startsWith(buffer) && cleanWords >= 3);
 }
 
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.

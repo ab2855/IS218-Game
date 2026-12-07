@@ -451,3 +451,40 @@ def test_scream_only_during_scare_and_mutes_immediately(site, session):
     page.locator("#stop").press("Enter")
     assert scream.evaluate("(a) => a.paused && a.currentTime === 0")
     assert not errors
+
+
+def test_three_clean_words_reveal_warning_without_interrupting_typing(site, session):
+    _, _, page, errors = session
+    page.goto(site + "/guest")
+    page.locator("#start").click()
+    typing = page.locator("#typing")
+    warning = page.locator("#behind-warning")
+    typing.press_sequentially("The hallway")
+    playwright.expect(warning).to_be_hidden()
+    playwright.expect(page.locator("#passage")).to_have_class(re.compile("letters-moving"))
+    typing.press_sequentially(" sparkle")
+    playwright.expect(warning).to_be_hidden()
+    typing.press_sequentially("d")
+    playwright.expect(warning).to_be_visible()
+    playwright.expect(warning).to_have_text("it’s behind you.")
+    playwright.expect(typing).to_be_focused()
+    playwright.expect(page.locator("#passage")).to_have_class(re.compile("letters-moving"))
+    assert warning.evaluate("el => getComputedStyle(el).pointerEvents") == "none"
+    typing.press_sequentially("x")
+    playwright.expect(warning).to_be_hidden()
+    typing.press("Backspace")
+    typing.press_sequentially(" as rainbow unicorns")
+    playwright.expect(warning).to_be_visible()
+    page.locator("#stop").focus()
+    page.locator("#stop").press("Enter")
+    playwright.expect(warning).to_be_hidden()
+    page.emulate_media(reduced_motion="reduce")
+    page.locator("#start").click()
+    typing.press_sequentially("The hallway sparkled")
+    playwright.expect(warning).to_be_visible()
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
+    passage = page.locator("#passage-choice option:checked").get_attribute("data-passage")
+    typing.press_sequentially(passage[len("The hallway sparkled"):])
+    playwright.expect(page.locator("#guest-result")).to_be_visible()
+    playwright.expect(warning).to_be_hidden()
+    assert not errors

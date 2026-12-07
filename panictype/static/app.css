@@ -45,3 +45,14 @@ body.light-pulse .light-wash { animation: gentle-light 2000ms ease-in-out infini
 /* Hidden controls must stay hidden even when button classes set display. */
 [hidden] { display: none !important; }
 
+
+/* THREE-WORD WARNING: decorative text stays inside the passage and never takes focus. */
+.passage-stage { position: relative; }
+.behind-warning {
+  position: absolute; z-index: 2; inset: 25% .6rem auto; margin: 0;
+  pointer-events: none; user-select: none; text-align: center;
+  color: #ed303c; font: 900 clamp(1.8rem, 6vw, 4rem)/1.2 Georgia, serif;
+  letter-spacing: .025em; transform: rotate(-4deg);
+  text-shadow: 0 2px #770e18, 1px 5px #770e18, 1px 8px #770e18,
+    -2px 11px 1px #770e18, 0 0 14px #160305, 2px 2px 3px #000;
+}
