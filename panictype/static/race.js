@@ -15,6 +15,17 @@ let danger = 20, rewardedWords = new Set(), cleanWordBounds = new Map();
 const PHOTO_MS = 2000, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
 let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
+// Background music is independent of scares and follows the shared Sound switch.
+const music = $("race-music");
+music.volume = 0.25;
+function syncMusic() {
+  if (active && $("sound").checked) {
+    music.play().catch(() => { /* Browser audio restrictions must not interrupt typing. */ });
+  } else {
+    music.pause();
+    if (!active) music.currentTime = 0;
+  }
+}
 const shadow = $("shadow");
 const faces = Array.from(shadow.querySelectorAll(".scare-face"));
 // Keep the fixed overlay outside the moving game screen.
@@ -153,7 +164,7 @@ function rewardCleanWord() {
 
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
 function freeze() {
-  active = false; clearInterval(timer); input.disabled = true;
+  active = false; syncMusic(); clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
   stopEffects(); stopLetterMotion(); renderDanger();
@@ -210,7 +221,7 @@ $("start").addEventListener("click", async () => {
     correct = attempts = mistakes = 0; danger = 20; rewardedWords.clear(); cleanFrom = 0; lastScare = null; composing = blockedInput = false;
     stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
-    active = true; began = performance.now();
+    active = true; began = performance.now(); syncMusic();
     $("stop").disabled = false; $("passage-choice").disabled = true;
     status.textContent = "Race started. Type carefully; correct errors with Backspace.";
     renderDanger(); draw(); timer = setInterval(draw, 100); input.focus();
@@ -271,6 +282,9 @@ input.addEventListener("paste", (event) => { event.preventDefault(); status.text
 input.addEventListener("drop", (event) => { event.preventDefault(); });
 $("approaching-shadow").addEventListener("change", renderDanger);
 renderDanger();
+
+$("sound").addEventListener("change", syncMusic);
+window.addEventListener("pagehide", () => music.pause());
 
 // 13. EFFECT SWITCHES — users can immediately stop a running effect.
 $("moving-letters").addEventListener("change", updateLetterMotion);

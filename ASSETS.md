@@ -13,3 +13,7 @@ The five active jumpscare images were supplied by Ashlee in **PanicType Photos.z
 Original creators, internet source URLs and license details were not supplied. ZIP filenames alone do not establish authorship or AI generation. No affiliation with a commercial horror franchise is claimed.
 
 These replace the two earlier Unsplash mask photos. Their credits remain in Git history; the unused image files were removed from the current build. Images were inspected and matched to the supplied five-picture set. Earlier failed imports in the project record are historical; the ZIP import succeeded.
+
+
+## Race music (December 7)
+Ashlee supplied `xtremefreddy-game-music-loop-7-145285.mp3` in a ZIP. Bundled unchanged as `panictype/static/audio/race-music.mp3`. Original source/license was not included and has not been independently verified. It loops during active races at 25% volume, follows the Sound checkbox, and stops/resets at race end. Music is independent of the Shadow scares checkbox. The previously requested separate scream file has not been integrated.

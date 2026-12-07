@@ -460,3 +460,29 @@ def test_shadow_approaches_retreats_caps_and_resets(site, session):
     playwright.expect(page.locator("#guest-result")).to_be_visible()
     playwright.expect(meter).to_have_js_property("value", 0)
     assert errors == [], errors
+
+
+def test_race_music_follows_sound_and_race_lifecycle(site, session):
+    _, _, page, errors = session
+    page.goto(site + "/guest")
+    music = page.locator("#race-music")
+    assert music.evaluate("(audio) => audio.loop && audio.paused")
+    page.locator("#sound").check()
+    assert music.evaluate("(audio) => audio.paused")
+    page.locator("#start").click()
+    page.wait_for_function("!document.querySelector('#race-music').paused")
+    page.wait_for_function("document.querySelector('#race-music').currentTime > 0")
+    assert not page.locator("#scares").is_checked()
+    page.locator("#sound").uncheck()
+    assert music.evaluate("(audio) => audio.paused")
+    page.locator("#sound").check()
+    page.wait_for_function("!document.querySelector('#race-music').paused")
+    page.locator("#stop").click()
+    assert music.evaluate("(audio) => audio.paused && audio.currentTime === 0")
+    page.locator("#start").click()
+    page.wait_for_function("!document.querySelector('#race-music').paused")
+    passage = page.locator("#passage-choice option:checked").get_attribute("data-passage")
+    page.locator("#typing").press_sequentially(passage)
+    page.locator("#guest-result").wait_for(state="visible")
+    assert music.evaluate("(audio) => audio.paused && audio.currentTime === 0")
+    assert not errors
