@@ -1,10 +1,12 @@
 """Pure typing rules and small interchangeable mistake-response policies."""
 
+# Cheerful stories are intentionally contrasted with the optional horror effects.
+# Keep passage IDs stable so existing history still belongs to the same records.
 # PASSAGES AND LIMITS — the server chooses the text, pacer speed and timeout.
 PASSAGES = {
-    "hallway": "The hallway was empty until the old keyboard began to type. You held your breath and followed the quiet green light. Somewhere behind the wall, another racer pressed the very same keys.",
-    "library": "The library clock stopped at midnight. A folded note waited beside your screen. Finish the passage before the shadow reaches the door, and remember that every mistake has an echo.",
-    "station": "The last train left without a sound. Your screen flickered once and a new challenge appeared. Type the message carefully, keep your hands steady, and do not let the silent racer get ahead.",
+    "hallway": "The hallway sparkled as rainbow unicorns delivered cupcakes to their friends. A tiny dragon knitted scarves for chilly clouds, and everyone received a hug just for trying their best.",
+    "library": "The library hosted a tea party for polite little frogs. A bunny shared her last cookie, the sunshine brought extra blankets, and every story ended with someone helping a new friend.",
+    "station": "The station welcomed a train full of fluffy puppies and cheerful penguins. They planted rainbow flowers, traded kind notes, and made sure nobody had to eat their picnic lunch alone.",
 }
 PACER_WPM = 40
 TIME_LIMIT = 180
