@@ -8,7 +8,7 @@ PASSAGES = {
     "library": "The library hosted a tea party for polite little frogs. A bunny shared her last cookie, the sunshine brought extra blankets, and every story ended with someone helping a new friend.",
     "station": "The station welcomed a train full of fluffy puppies and cheerful penguins. They planted rainbow flowers, traded kind notes, and made sure nobody had to eat their picnic lunch alone.",
 }
-PACER_WPM = 40
+PACER_WPM = 30
 TIME_LIMIT = 180
 MAX_EVENTS = 5000
 

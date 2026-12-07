@@ -278,7 +278,7 @@ def test_scoring_independent_fixture_and_deletion_history():
     assert result["outcome"] == "win"
 
 
-@pytest.mark.parametrize("duration,outcome", [(20000, "win"), (30000, "tie"), (40000, "loss")])
+@pytest.mark.parametrize("duration,outcome", [(30000, "win"), (40000, "tie"), (50000, "loss")])
 def test_pacer_outcomes(duration, outcome):
     result = score("a" * 100, [{"type": "insert", "char": "a"}] * 100, duration)
     assert result["outcome"] == outcome
