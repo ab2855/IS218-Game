@@ -318,3 +318,20 @@ def test_guest_practice_needs_no_account_and_keeps_private_routes_protected(app)
     with app.app_context():
         assert app.db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
         assert app.db().execute("SELECT COUNT(*) FROM races").fetchone()[0] == 0
+
+
+def test_supplied_images_use_webp_even_with_wrong_system_mapping(tmp_path, monkeypatch):
+    import mimetypes
+    mimetypes.init()
+    monkeypatch.setitem(mimetypes.types_map, ".webp", "application/octet-stream")
+    app = create_app({
+        "TESTING": True, "SECRET_KEY": "image-test-only",
+        "DATABASE": str(tmp_path / "images.sqlite"),
+    })
+    client = app.test_client()
+    for number in range(1, 6):
+        response = client.get(f"/static/images/scare-{number}.webp")
+        assert response.status_code == 200
+        assert response.mimetype == "image/webp"
+        assert response.data[:4] == b"RIFF"
+        assert response.data[8:12] == b"WEBP"

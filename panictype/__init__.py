@@ -1,5 +1,6 @@
 """PanicType: a local Flask + SQLite classroom application."""
 import os
+import mimetypes
 import re
 import secrets
 import sqlite3
@@ -33,6 +34,8 @@ CREATE INDEX IF NOT EXISTS races_owner ON races(user_id, status, started);
 
 
 def create_app(test_config=None):
+    # Windows file associations can otherwise label WebP as octet-stream.
+    mimetypes.add_type("image/webp", ".webp")
     app = Flask(__name__, instance_relative_config=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     app.config.from_mapping(
