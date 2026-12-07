@@ -74,3 +74,9 @@ body.jump-shake .scare-face { animation: screen-jolt 180ms linear infinite, scar
 .bubble-pop { position: fixed; z-index: 16; pointer-events: none; border: 5px dotted #bcf5ff; border-radius: 50%; animation: bubble-burst 240ms ease-out forwards; }
 @keyframes bubble-burst { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bubble-pop { animation: none; border-style: dashed; } }
+
+/* Short pre-play guide; native dialog traps focus and supports Escape. */
+#how-to-play { width: min(92vw, 34rem); max-height: 85vh; overflow: auto; padding: 2rem; color: var(--text); background: var(--panel); border: 1px solid var(--lime); border-radius: 12px; }
+#how-to-play::backdrop { background: #000b; }
+#how-to-play ol { padding-left: 1.3rem; }
+#how-to-play li { margin: .6rem 0; }

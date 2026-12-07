@@ -41,7 +41,7 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     app.config.from_mapping(
-        DATABASE=str(Path(app.instance_path) / "panictype.sqlite"),
+        DATABASE=os.environ.get("PANICTYPE_DATABASE", str(Path(app.instance_path) / "panictype.sqlite")),
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("PANICTYPE_HTTPS") == "1",
         SESSION_SECONDS=1800, NOW=time.time, MAX_CONTENT_LENGTH=512 * 1024,

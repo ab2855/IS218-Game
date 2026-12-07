@@ -238,7 +238,7 @@ function updateLetterMotion() {
 
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
 function freeze() {
-  active = false; syncMusic(); clearInterval(timer); input.disabled = true;
+  active = false; $("how-to-open").disabled = false; syncMusic(); clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
   stopEffects(); stopLetterMotion(); resetTarget();
@@ -290,7 +290,7 @@ $("start").addEventListener("click", async () => {
     correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
     resetTarget(); stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
-    active = true; began = performance.now(); syncMusic();
+    active = true; $("how-to-open").disabled = true; began = performance.now(); syncMusic();
     $("stop").disabled = false; $("passage-choice").disabled = true;
     status.textContent = "Race started. Type carefully; correct errors with Backspace.";
     draw(); timer = setInterval(draw, 100); input.focus();
@@ -356,3 +356,10 @@ window.addEventListener("pagehide", () => { music.pause(); stopScream(); });
 // 13. RACE CONTROLS — Stop cancels all effects immediately.
 $("stop").addEventListener("click", () => stopRace("Race stopped. No completed result was saved."));
 $("retry").addEventListener("click", saveResult);
+
+// PRE-PLAY GUIDE — show before the first race on each page visit; reopening never starts a race.
+const howTo = $("how-to-play");
+$("how-to-close").addEventListener("click", () => howTo.close());
+$("how-to-open").addEventListener("click", () => howTo.showModal());
+howTo.addEventListener("close", () => { if (!active) $("start").focus(); });
+howTo.showModal();
