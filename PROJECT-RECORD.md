@@ -1,3 +1,13 @@
+# Latest passage update — cheerful stories
+
+Ashlee requested kindhearted paragraphs as a humorous contrast with the horror effects. The three playable passages now feature rainbow unicorns delivering cupcakes, a tea party with kind animals, and a picnic train of puppies and penguins. They are 181–182 characters long, close to the original race lengths. Existing passage IDs remain stable; completed account records are not deleted.
+
+The website preview and project log reflect the new tone. Scoring, account access, saved-history rules and effects are unchanged. AI drafted the wording from Ashlee's idea; no human preference test is claimed.
+
+Observed: 27 local server tests passed. Browser CI was triggered for [47888053069](https://github.com/ab2855/IS218-Game/actions/runs/47888053069); it was in_progress when this note was written. A running check is not recorded as a pass. Real classmate retry and physical-phone testing remain separate pending work.
+
+---
+
 # Latest gameplay update — annotated code, independent letters and longer effects
 
 Requested by Ashlee during owner testing. This is owner feedback, not a real classmate review.
