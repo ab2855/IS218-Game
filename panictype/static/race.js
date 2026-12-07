@@ -1,20 +1,28 @@
 "use strict";
+// 1. PAGE ELEMENTS AND SETTINGS — read controls, account mode and race limits.
 const $ = (id) => document.getElementById(id);
 const input = $("typing"), status = $("race-status");
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
+// 2. RACE TRACKING — current race, typed text and events sent to the server.
 let raceId = null, passage = "", buffer = "", events = [], active = false;
+// Accuracy counts all insert attempts, including corrections; Backspace does not erase mistakes.
 let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
 let composing = false, blockedInput = false;
-let shakeTimer = null, roamTimer = null, cleanFrom = 0;
+let shakeTimer = null, cleanFrom = 0;
+let letterNodes = [];
+const PHOTO_MS = 2000, AFTER_PHOTO_SHAKE_MS = 5000;
+const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
 let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
 const shadow = $("shadow");
 const faces = Array.from(shadow.querySelectorAll(".scare-face"));
 // Keep the fixed overlay outside the moving game screen.
 document.body.appendChild(shadow);
+document.body.appendChild(document.querySelector(".light-wash"));
 const limit = Number($("race-root").dataset.limit) * 1000;
 const pacer = Number($("race-root").dataset.pacer);
 const guest = $("race-root").dataset.guest === "true";
 
+// 3. SERVER REQUESTS — signed-in saves use CSRF protection; guest play stays temporary.
 async function api(path, data) {
   const response = await fetch(path, {
     method: "POST", headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
@@ -25,6 +33,35 @@ async function api(path, data) {
   return result;
 }
 
+// 4. PASSAGE DISPLAY — build letters once so drawing statistics does not restart animation.
+function buildPassage() {
+  letterNodes = [];
+  const prompt = $("passage");
+  prompt.replaceChildren();
+  let position = 0;
+  for (const part of passage.split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) {
+      prompt.appendChild(document.createTextNode(part)); position += part.length; continue;
+    }
+    const word = document.createElement("span");
+    word.className = "passage-word";
+    for (const char of part) {
+      const letter = document.createElement("span");
+      letter.className = "passage-letter"; letter.textContent = char;
+      // Different offsets and durations let each letter move on its own.
+      letter.style.setProperty("--dx", ((position * 7) % 21 - 10) + "px");
+      letter.style.setProperty("--dy", ((position * 11) % 25 - 12) + "px");
+      letter.style.setProperty("--tilt", ((position * 3) % 13 - 6) + "deg");
+      letter.style.setProperty("--drift-time", (2200 + (position % 7) * 190) + "ms");
+      letter.style.setProperty("--drift-delay", -(position % 9) * 170 + "ms");
+      letterNodes.push({node: letter, position}); word.appendChild(letter); position++;
+    }
+    prompt.appendChild(word);
+  }
+}
+
+// 5. LIVE ACCURACY, MISTAKES, TIME AND RACE PROGRESS — display hints, not trusted scores.
 function draw() {
   const elapsed = performance.now() - began;
   $("time").textContent = (elapsed / 1000).toFixed(1) + "s";
@@ -33,30 +70,35 @@ function draw() {
   const progress = passage.startsWith(buffer) ? buffer.length : Math.max(0, buffer.length - 1);
   $("you-progress").value = progress / passage.length * 100;
   $("pacer-progress").value = Math.min(100, elapsed / (passage.length / 5 / pacer * 60000) * 100);
-  const done = document.createElement("span");
-  done.className = "done";
-  done.textContent = passage.slice(0, progress);
-  $("passage").replaceChildren(done, document.createTextNode(passage.slice(progress)));
+  letterNodes.forEach(({node, position}) => node.classList.toggle("done", position < progress));
   input.classList.toggle("invalid", !passage.startsWith(buffer));
-  updateRoaming();
+  updateLetterMotion();
   if (elapsed >= limit && active) stopRace("Time is up. This race was canceled without saving.");
+}
+
+// 6. SCARE EFFECTS — 2 seconds of photo + 5 more seconds of shaking; no overlapping scares.
+function stopEffects() {
+  clearTimeout(shadowTimer); clearTimeout(shakeTimer);
+  shadow.hidden = true;
+  document.body.classList.remove("jump-shake", "light-pulse");
 }
 
 function scare() {
   const timestamp = performance.now() - began;
   // Selected outcome: keep the simple conditional; no Strategy layer is needed in this UI.
-  if (!$("scares").checked || (lastScare !== null && timestamp - lastScare < 3000)) return;
+  if (!$("scares").checked || (lastScare !== null && timestamp - lastScare < Math.max(3000, EFFECT_MS))) return;
   lastScare = timestamp;
   faces.forEach((face, index) => { face.hidden = index !== faceIndex % faces.length; });
   faceIndex++;
   shadow.hidden = false;
   document.body.classList.add("jump-shake");
+  document.body.classList.toggle("light-pulse", $("light-pulse").checked);
   clearTimeout(shadowTimer);
   shadowTimer = setTimeout(() => {
     shadow.hidden = true;
-  }, 220);
+  }, PHOTO_MS);
   clearTimeout(shakeTimer);
-  shakeTimer = setTimeout(() => document.body.classList.remove("jump-shake"), 900);
+  shakeTimer = setTimeout(stopEffects, EFFECT_MS);
   if ($("sound").checked && soundContext) {
     const oscillator = soundContext.createOscillator(), gain = soundContext.createGain();
     oscillator.frequency.value = 120;
@@ -67,42 +109,28 @@ function scare() {
   }
 }
 
-function stopRoaming() {
-  clearInterval(roamTimer); roamTimer = null;
-  $("passage").classList.remove("roaming");
-  $("passage").style.transform = "";
+// 7. INDEPENDENT LETTER MOTION — two clean words enable it; errors and reduced motion stop it.
+function stopLetterMotion() {
+  $("passage").classList.remove("letters-moving");
 }
 
-function movePassage() {
-  const stage = $("passage-stage"), prompt = $("passage");
-  // Keep the text inside its own frame; never cover the typing box or controls.
-  const roomX = Math.max(0, stage.clientWidth - prompt.offsetWidth - 32);
-  const roomY = Math.max(0, stage.clientHeight - prompt.offsetHeight - 32);
-  prompt.style.transform = "translate(" + Math.round(Math.random() * roomX) + "px," +
-    Math.round(Math.random() * roomY) + "px)";
-}
-
-function updateRoaming() {
+function updateLetterMotion() {
   const cleanWords = Array.from(passage.matchAll(/\S+/g)).filter(
     word => word.index >= cleanFrom && word.index + word[0].length <= buffer.length).length;
-  const allowed = active && $("moving-words").checked && passage.startsWith(buffer) &&
+  const allowed = active && $("moving-letters").checked && passage.startsWith(buffer) &&
     cleanWords >= 2 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!allowed) { if (roamTimer !== null) stopRoaming(); return; }
-  if (roamTimer === null) {
-    $("passage").classList.add("roaming");
-    movePassage();
-    roamTimer = setInterval(movePassage, 1400);
-  }
+  $("passage").classList.toggle("letters-moving", allowed);
 }
 
+// 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
 function freeze() {
   active = false; clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
-  clearTimeout(shadowTimer); clearTimeout(shakeTimer); stopRoaming();
-  document.body.classList.remove("jump-shake");
+  stopEffects(); stopLetterMotion();
 }
 
+// 9. RESULTS — guest summary is temporary; the server validates and stores account results.
 async function saveResult() {
   if (guest) {
     const elapsed = Math.max(1, performance.now() - began);
@@ -134,6 +162,7 @@ async function stopRace(message) {
   catch (error) { status.textContent += " " + error.message; }
 }
 
+// 10. STARTING A RACE — reset counters and effects before enabling typing.
 $("start").addEventListener("click", async () => {
   $("start").disabled = true; $("retry").hidden = true;
   status.textContent = "Preparing your race…";
@@ -150,7 +179,7 @@ $("start").addEventListener("click", async () => {
       : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
     correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
-    clearTimeout(shakeTimer); document.body.classList.remove("jump-shake"); stopRoaming();
+    stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
     active = true; began = performance.now();
     $("stop").disabled = false; $("passage-choice").disabled = true;
@@ -159,6 +188,7 @@ $("start").addEventListener("click", async () => {
   } catch (error) { status.textContent = error.message; $("start").disabled = false; }
 });
 
+// 11. TYPING AND ACCURACY TRACKING
 // Let the browser manage text entry: phone keyboards may commit a whole word,
 // replace a suggestion, or finish composition without a one-character key event.
 // Replay only the changed suffix as the same insert/delete rules the server checks.
@@ -183,7 +213,7 @@ function acceptValue() {
     }
     attempts++;
     if (char === passage[buffer.length]) correct++;
-    else { mistakes++; cleanFrom = buffer.length + 1; stopRoaming(); scare(); }
+    else { mistakes++; cleanFrom = buffer.length + 1; stopLetterMotion(); scare(); }
     events.push({type: "insert", char}); buffer += char;
   }
   input.value = buffer;
@@ -193,6 +223,7 @@ function acceptValue() {
   if (active && buffer === passage) { freeze(); saveResult(); }
 }
 
+// 12. INPUT CONTROLS — support phone composition while preventing paste/drop shortcuts.
 input.addEventListener("beforeinput", (event) => {
   blockedInput = !active || ["insertFromPaste", "insertFromDrop", "insertLineBreak", "insertParagraph", "historyUndo", "historyRedo"].includes(event.inputType);
   if (blockedInput) {
@@ -208,6 +239,9 @@ input.addEventListener("compositionstart", () => { composing = true; });
 input.addEventListener("compositionend", () => { composing = false; acceptValue(); });
 input.addEventListener("paste", (event) => { event.preventDefault(); status.textContent = "Please type the passage; paste does not count."; });
 input.addEventListener("drop", (event) => { event.preventDefault(); });
-$("moving-words").addEventListener("change", updateRoaming);
+// 13. EFFECT SWITCHES — users can immediately stop a running effect.
+$("moving-letters").addEventListener("change", updateLetterMotion);
+$("scares").addEventListener("change", () => { if (!$("scares").checked) stopEffects(); });
+$("light-pulse").addEventListener("change", () => { if (!$("light-pulse").checked) document.body.classList.remove("light-pulse"); });
 $("stop").addEventListener("click", () => stopRace("Race stopped. No completed result was saved."));
 $("retry").addEventListener("click", saveResult);

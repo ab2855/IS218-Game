@@ -1,5 +1,6 @@
 """Pure typing rules and small interchangeable mistake-response policies."""
 
+# PASSAGES AND LIMITS — the server chooses the text, pacer speed and timeout.
 PASSAGES = {
     "hallway": "The hallway was empty until the old keyboard began to type. You held your breath and followed the quiet green light. Somewhere behind the wall, another racer pressed the very same keys.",
     "library": "The library clock stopped at midnight. A folded note waited beside your screen. Finish the passage before the shadow reaches the door, and remember that every mistake has an echo.",
@@ -10,6 +11,7 @@ TIME_LIMIT = 180
 MAX_EVENTS = 5000
 
 
+# COURSE PATTERN EXPERIMENT — these policies are exercised by the tests, not unused code.
 def every_error(timestamp_ms, last_trigger_ms):
     return True
 
@@ -38,11 +40,13 @@ def conditional_triggers(timestamps, cooldown):
     return output
 
 
+# SERVER SCORING — browser statistics are only hints; validate the complete event stream here.
 def score(passage, events, elapsed_ms):
     if type(elapsed_ms) is not int or not 0 < elapsed_ms <= TIME_LIMIT * 1000:
         raise ValueError("Race duration must be positive and no longer than 180 seconds.")
     if not isinstance(events, list) or not events or len(events) > MAX_EVENTS:
         raise ValueError("Missing or oversized typing evidence.")
+    # Replay each insertion/deletion, counting attempts even when a letter is later removed.
     buffer = ""
     correct = attempts = mistakes = 0
     for event in events:
@@ -68,6 +72,7 @@ def score(passage, events, elapsed_ms):
             raise ValueError("Unsupported typing event.")
     if buffer != passage:
         raise ValueError("Finish the exact passage before saving.")
+    # A standard typing word is five characters. Compare server time against the pacer.
     pacer_ms = round(len(passage) / 5 / PACER_WPM * 60000)
     outcome = "win" if elapsed_ms < pacer_ms else "tie" if elapsed_ms == pacer_ms else "loss"
     return {

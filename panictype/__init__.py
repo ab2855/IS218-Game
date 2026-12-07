@@ -14,6 +14,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .rules import PASSAGES, PACER_WPM, TIME_LIMIT, score
 
+# DATABASE TABLES — users, expiring sessions and owned race results.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL,
@@ -33,6 +34,7 @@ CREATE INDEX IF NOT EXISTS races_owner ON races(user_id, status, started);
 """
 
 
+# APP SETUP — configuration, database connections and security helpers.
 def create_app(test_config=None):
     # Windows file associations can otherwise label WebP as octet-stream.
     mimetypes.add_type("image/webp", ".webp")
@@ -130,6 +132,7 @@ def create_app(test_config=None):
     def index():
         return redirect(url_for("dashboard") if current_user.is_authenticated else url_for("login"))
 
+    # ACCOUNT ACCESS — registration, sign-in and sign-out.
     @app.route("/register", methods=["GET", "POST"])
     def register():
         if request.method == "POST":
@@ -184,6 +187,7 @@ def create_app(test_config=None):
         flash("Signed out.")
         return redirect(url_for("login"))
 
+    # PRIVATE HISTORY — only load completed races belonging to the signed-in user.
     @app.get("/dashboard")
     @login_required
     def dashboard():
@@ -197,6 +201,7 @@ def create_app(test_config=None):
         ).fetchone()
         return render_template("dashboard.html", races=rows, stats=stats)
 
+    # ACCOUNT UPDATES — profile preferences and current-password-checked password changes.
     @app.route("/account", methods=["GET", "POST"])
     @login_required
     def account():
@@ -233,6 +238,7 @@ def create_app(test_config=None):
             return redirect(url_for("account"))
         return render_template("account.html")
 
+    # RACE PAGES — guest practice is temporary; signed-in play can save results.
     @app.get("/guest")
     def guest():
         # Practice is browser-only: no account or result rows are created.
@@ -243,6 +249,7 @@ def create_app(test_config=None):
     def race():
         return render_template("race.html", passages=PASSAGES, pacer=PACER_WPM, limit=TIME_LIMIT)
 
+    # OWNERSHIP CHECK — never trust a race ID without also checking the current user.
     def owned_race(race_id):
         row = db().execute("SELECT * FROM races WHERE id=? AND user_id=?",
                            (race_id, current_user.user_id)).fetchone()
@@ -250,6 +257,7 @@ def create_app(test_config=None):
             abort(404)
         return row
 
+    # START A RACE — save its owner, passage and server start time.
     @app.post("/api/races")
     @login_required
     def start():
@@ -263,6 +271,7 @@ def create_app(test_config=None):
         db().commit()
         return jsonify(id=race_id, passage=PASSAGES[data["passage_id"]], pacer=PACER_WPM), 201
 
+    # VALIDATE AND SAVE — replay typing events, calculate metrics, save once even on retries.
     @app.post("/api/races/<race_id>/finish")
     @login_required
     def finish(race_id):
@@ -297,6 +306,7 @@ def create_app(test_config=None):
             raise
         return jsonify(id=race_id, duplicate=False, url=url_for("result", race_id=race_id)), 201
 
+    # CANCEL OR READ A RACE — canceled attempts never become completed results.
     @app.post("/api/races/<race_id>/cancel")
     @login_required
     def cancel(race_id):

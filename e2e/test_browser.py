@@ -300,29 +300,33 @@ def test_clean_words_roam_mistake_shake_and_finish(site, session):
     passage = page.locator("#passage").inner_text()
     first_two = " ".join(passage.split()[:2])
     typing.press_sequentially(first_two[:-1])
-    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
     typing.press_sequentially(first_two[-1])
-    playwright.expect(page.locator("#passage")).to_have_class(re.compile("roaming"))
+    playwright.expect(page.locator("#passage")).to_have_class(re.compile("letters-moving"))
     playwright.expect(typing).to_be_focused()
     assert typing.evaluate("el => getComputedStyle(el).transform") == "none"
-    # Movement remains inside the prompt frame and cannot cover the input.
+    letters = page.locator(".passage-letter")
+    assert letters.count() > 20
+    assert letters.nth(0).get_attribute("style") != letters.nth(1).get_attribute("style")
+    assert letters.nth(0).evaluate("el => getComputedStyle(el).animationName") == "letter-drift"
+    assert page.locator("#passage").evaluate("el => getComputedStyle(el).transform") == "none"
+    # Individual letters use a bounded frame and cannot move the typing field.
     assert page.locator("#passage").evaluate("""el => {
         const text = el.getBoundingClientRect(), stage = el.parentElement.getBoundingClientRect();
         return text.left >= stage.left && text.right <= stage.right + 1 &&
                text.top >= stage.top && text.bottom <= stage.bottom + 1;
     }""")
-    page.get_by_label("Moving words", exact=True).uncheck()
-    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
-    page.get_by_label("Moving words", exact=True).check()
+    page.get_by_label("Moving letters", exact=True).uncheck()
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
+    page.get_by_label("Moving letters", exact=True).check()
     typing.focus()
     typing.press_sequentially("x")  # Expected next character is a space.
     playwright.expect(page.locator("#mistakes")).to_have_text("1")
-    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
-    # The quick image closes before the longer shake ends.
-    playwright.expect(page.locator("#shadow")).to_be_hidden(timeout=1000)
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
+    # Typing remains enabled while the two-second image and longer shake run.
+    playwright.expect(page.locator("#shadow")).to_be_visible()
     playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
     playwright.expect(typing).to_be_enabled()
-    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake"), timeout=2000)
     typing.press("Backspace")
     typing.press_sequentially(passage[len(first_two):], delay=3)
     playwright.expect(page).to_have_url(re.compile(r"/results/"))
@@ -338,8 +342,13 @@ def test_reduced_motion_prevents_roaming(site, session):
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
     typing.press_sequentially("The hallway")
-    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("letters-moving"))
     assert page.locator("#passage").evaluate("el => getComputedStyle(el).transform") == "none"
+    page.get_by_label("Shadow scares", exact=True).check()
+    page.get_by_label("Gentle light pulse", exact=True).check()
+    typing.press_sequentially("x")
+    assert page.locator(".light-wash").evaluate("el => getComputedStyle(el).animationName") == "none"
+    assert page.locator("main").evaluate("el => getComputedStyle(el).animationName") == "none"
     page.get_by_role("button", name="Stop", exact=True).click()
     assert errors == [], errors
 
@@ -360,7 +369,51 @@ def test_all_five_supplied_scare_images_rotate(site, session):
         playwright.expect(visible).to_have_attribute("src", re.compile(rf"scare-{number}\.webp$"))
         assert visible.evaluate("img => img.complete && img.naturalWidth > 0")
         typing.press("Backspace")
-        page.clock.fast_forward(3100)
+        page.clock.fast_forward(7100)
     page.get_by_role("button", name="Stop", exact=True).click()
     playwright.expect(page.locator("#shadow")).to_be_hidden()
+    assert errors == [], errors
+
+
+def test_two_second_photo_five_more_shake_pulse_and_immediate_stop(site, session):
+    from datetime import datetime, timezone
+    browser, context, page, errors = session
+    # Freeze the browser clock so effect boundary checks are deterministic.
+    page.clock.install(time=datetime(2030, 1, 1, tzinfo=timezone.utc))
+    page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
+    page.goto(site + "/guest")
+    pulse = page.get_by_label("Gentle light pulse", exact=True)
+    playwright.expect(pulse).not_to_be_checked()
+    page.get_by_label("Shadow scares", exact=True).check()
+    pulse.check()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    typing.press_sequentially("x")
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
+    playwright.expect(page.locator("body")).to_have_class(re.compile("light-pulse"))
+    assert page.locator(".light-wash").evaluate("el => getComputedStyle(el).animationDuration") == "3.5s"
+    page.clock.fast_forward(1900)
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    # A new mistake during an active effect cannot restart or extend it.
+    typing.press("Backspace")
+    typing.press_sequentially("x")
+    page.clock.fast_forward(200)
+    playwright.expect(page.locator("#shadow")).to_be_hidden()
+    playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
+    page.clock.fast_forward(4700)
+    playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
+    page.clock.fast_forward(300)
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake|light-pulse"))
+    typing.press("Backspace")
+    typing.press_sequentially("x")
+    playwright.expect(page.locator("#shadow")).to_be_visible()
+    pulse.uncheck()
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("light-pulse"))
+    page.get_by_label("Shadow scares", exact=True).uncheck()
+    playwright.expect(page.locator("#shadow")).to_be_hidden()
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake"))
+    page.get_by_role("button", name="Stop", exact=True).click()
+    page.clock.fast_forward(8000)
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake|light-pulse"))
     assert errors == [], errors
