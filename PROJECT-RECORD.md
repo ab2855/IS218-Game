@@ -1,3 +1,16 @@
+# Latest update — all five supplied photos imported
+
+The ZIP import succeeded. All five images from **PanicType Photos.zip** are bundled as `scare-1.webp` through `scare-5.webp`, preserving their original bytes. The jumpscare cycles through all five, centers the image with its aspect ratio preserved, and no longer references the two old mask photos. [Image record and hashes](ASSETS.md).
+
+Photo change: [824cde9](https://github.com/ab2855/IS218-Game/commit/824cde9a3429409bd86c5eaa3778fb28c84736d6).
+Windows MIME fix: [8d83a77](https://github.com/ab2855/IS218-Game/commit/8d83a7713f2ef33691865f428b15940c05d92f0b). The local check initially found WebP responses labeled application/octet-stream by the Windows MIME mapping. Explicit WebP registration fixes the response type; a regression check simulates the bad system mapping.
+
+Observed locally: 27 server tests passed in 6.39 s. All five image URLs returned 200, image/webp and exactly the supplied bytes. Guest page rendered five image elements. Each supplied picture was visually checked against the requested set. Observed CI run 47733532774: **27 server tests and all 8 browser scenarios passed in each of Chromium and WebKit**, including all five photo loads and rotation.
+
+The 900 ms shake, quick 220 ms image cut, three-second cooldown, clean-word roaming and reduced-motion controls are retained. Physical-phone and real-classmate retry remain pending. Previous failed photo imports below are historical, not the current status.
+
+---
+
 ## Latest gameplay change: clean words and longer shake
 
 Code: [c8ba86c](https://github.com/ab2855/IS218-Game/commit/c8ba86c5b29fddc351d9a631506c39adea1ead00).

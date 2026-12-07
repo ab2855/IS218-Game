@@ -52,9 +52,9 @@ Historical November 30 [CI check](https://github.com/ab2855/IS218-Game/actions/r
 - Change password after verifying the current password; all sessions end.
 - Refresh/restart retains data. Owner-scoped queries protect records. Repeated and concurrent completions save once.
 
-Effects default off. Enable Shadow scares for locally bundled mask photos, a 220 ms jump cut and a 900 ms screen shake. Sound is separately optional; there are no flashing effects. System reduced-motion disables the shake/image lunge. The stop button remains usable. Photo credits: [ASSETS.md](ASSETS.md).
+Effects default off. Enable Shadow scares for five locally bundled supplied photos, a 220 ms jump cut and a 900 ms screen shake. Sound is separately optional; there are no flashing effects. System reduced-motion disables the shake/image lunge. The stop button remains usable. Photo credits: [ASSETS.md](ASSETS.md).
 
-Typing wraps into a paragraph and keeps the caret visible. With **Moving words** enabled, the reading passage roams inside its frame after two correctly completed words. The typing box stays still. A mistake resets the clean-word streak and can trigger the optional scare. Stop, finish, the motion switch and system reduced-motion all stop roaming. The requested new photo set is pending import; the original bundled mask photos remain active.
+Typing wraps into a paragraph and keeps the caret visible. With **Moving words** enabled, the reading passage roams inside its frame after two correctly completed words. The typing box stays still. A mistake resets the clean-word streak and can trigger the optional scare. Stop, finish, the motion switch and system reduced-motion all stop roaming. All five photos from PanicType Photos.zip are imported and rotate on eligible mistakes. Their original bytes are preserved; unused old mask files were removed. See ASSETS.md.
 
 ## Rules and limits
 

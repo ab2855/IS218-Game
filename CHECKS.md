@@ -1,3 +1,21 @@
+# Supplied-photo integration — latest checks
+
+Photo commit: [824cde9](https://github.com/ab2855/IS218-Game/commit/824cde9a3429409bd86c5eaa3778fb28c84736d6).
+Portable MIME fix: [8d83a77](https://github.com/ab2855/IS218-Game/commit/8d83a7713f2ef33691865f428b15940c05d92f0b).
+[Passing browser CI](https://github.com/ab2855/IS218-Game/actions/runs/47733532774).
+
+Observed CI run 47733532774: **27 server tests and all 8 browser scenarios passed in each of Chromium and WebKit**, including all five photo loads and rotation.
+
+Observed locally: **27 server tests passed in 6.39 s**. All five static photo URLs returned 200 with image/webp and exact supplied bytes. The guest page rendered five image elements. The first local check caught application/octet-stream from Windows MIME mapping; explicit registration and a simulated-bad-mapping regression test fixed it.
+
+Browser test coverage now includes all five supplied images loading and rotating one per eligible mistake, with cooldown advanced by Playwright's test clock. Existing account/private-history, password, touch input, guest, roaming, mistake feedback and reduced-motion scenarios remain. No new human or physical-phone observation is claimed.
+
+HTML file/fragment validation: 4 pages, 27 IDs, 116 references passed before receipt updates. External URLs and real peer retry remain separate checks. Photo hashes and supplied filenames: [ASSETS.md](ASSETS.md).
+
+---
+
+## Earlier receipts (historical)
+
 # Latest gameplay checks — longer shake and moving passage
 
 Tested commit: [c8ba86c](https://github.com/ab2855/IS218-Game/commit/c8ba86c5b29fddc351d9a631506c39adea1ead00).
