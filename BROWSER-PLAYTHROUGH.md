@@ -1,3 +1,13 @@
+# Current effect walkthrough
+
+[Current CI run](https://github.com/ab2855/IS218-Game/actions/runs/47872010311) checks 27 server tests and 9 browser scenarios per engine. The effect build [47871605101](https://github.com/ab2855/IS218-Game/actions/runs/47871605101) passed **27 server tests and 9 browser scenarios in each engine** (Chromium: 4.74 s / 26.25 s; WebKit: 3.54 s / 36.44 s). The subsequent hidden-control fix passed the same 27/9 in Chromium (3.37 s / 25.98 s). Its final WebKit run is still in dependency setup at publication; follow the current CI link for that result.
+
+The new deterministic timing scenario verifies a two-second photo plus five further seconds of shaking, no overlapping/restarted effects, optional gentle pulse, immediate keyboard controls and timer cleanup. Existing scenarios cover saved-result return, account/privacy updates, touch-input simulation, five-photo rotation, independent letters and reduced motion. This is automated evidence, not a real classmate retry.
+
+---
+
+## Earlier walkthroughs
+
 # Latest browser playthrough — December 6, 2026
 
 [Improve and Hand Off](https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off) · [Passing CI 47693580605](https://github.com/ab2855/IS218-Game/actions/runs/47693580605) · [Human review still open](https://github.com/ab2855/IS218-Game/issues/2).

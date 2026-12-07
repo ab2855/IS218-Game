@@ -54,9 +54,9 @@ Historical November 30 [CI check](https://github.com/ab2855/IS218-Game/actions/r
 - Change password after verifying the current password; all sessions end.
 - Refresh/restart retains data. Owner-scoped queries protect records. Repeated and concurrent completions save once.
 
-Effects default off. Enable Shadow scares for five locally bundled supplied photos, a 220 ms jump cut and a 900 ms screen shake. Sound is separately optional; there are no flashing effects. System reduced-motion disables the shake/image lunge. The stop button remains usable. Photo credits: [ASSETS.md](ASSETS.md).
+Scares, sound and the gentle light pulse default off. Moving letters can be switched off separately. Enable Shadow scares for five locally bundled supplied photos, a two-second shaking photo followed by five more seconds of screen shake. Sound is separately optional; there are no rapid flashing effects. System reduced-motion disables shaking, letter motion and the optional slow light pulse. The stop button remains usable. Photo credits: [ASSETS.md](ASSETS.md).
 
-Typing wraps into a paragraph and keeps the caret visible. With **Moving words** enabled, the reading passage roams inside its frame after two correctly completed words. The typing box stays still. A mistake resets the clean-word streak and can trigger the optional scare. Stop, finish, the motion switch and system reduced-motion all stop roaming. All five photos from PanicType Photos.zip are imported and rotate on eligible mistakes. Their original bytes are preserved; unused old mask files were removed. See ASSETS.md.
+Typing wraps into a paragraph and keeps the caret visible. With **Moving letters** enabled, each letter drifts independently after two correctly completed words. The typing box stays still. A mistake resets the clean-word streak and can trigger the optional scare. Stop, finish, the motion switch and system reduced-motion all stop roaming. All five photos from PanicType Photos.zip are imported and rotate on eligible mistakes. Their original bytes are preserved; unused old mask files were removed. See ASSETS.md.
 
 ## Rules and limits
 
@@ -108,3 +108,15 @@ Actual December 6 local checks: **26 server tests passed**; JavaScript syntax an
 Local browser installation was attempted but failed building greenlet in the current Windows 32-bit Python environment. The game/server tests still run; browser CI uses Linux x64. Use supported 64-bit Python for local browser checks.
 
 Run browser checks with `python -m pip install -r requirements-browser.txt`, `python -m playwright install chromium webkit`, and `python -m pytest e2e -v -p no:cacheprovider`. Set `BROWSER_ENGINE=webkit` in your shell to select WebKit; otherwise Chromium is used. CI uploads screenshots, traces and JUnit results for 30 days. These are synthetic browser checks, not a human peer or physical-phone test.
+
+## Code reading guide
+
+The source now has labeled sections:
+
+- `panictype/static/race.js`: race state, live accuracy/progress, letter display, effect timing, start/stop, guest versus saved results and typing events.
+- `panictype/rules.py`: passage limits, the tested course experiment, server event replay and WPM/accuracy calculations.
+- `panictype/__init__.py`: database tables, account access, private history, profile/password updates and race save/ownership checks.
+
+The old whole-passage roaming timer and old image zoom were removed. Letters are built once rather than rebuilt on every statistics update. The small Strategy comparison remains because the course experiment and tests use it.
+
+Current effects: photo + shake for 2 seconds, then 5 more seconds of shake. No overlapping scares. The optional light pulse is a dim 3.5-second fade, not a strobe. Reduced motion and the effect switches stop animations. Stop, finish and replay clear effect timers.

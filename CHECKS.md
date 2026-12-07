@@ -1,3 +1,30 @@
+# Current checks — annotated code and updated effects
+
+Tested code: [e481ecf](https://github.com/ab2855/IS218-Game/commit/e481ecf8d89caa80f9971fc11c623cfd4d314de6).
+[CI run 47872010311](https://github.com/ab2855/IS218-Game/actions/runs/47872010311).
+The effect build [47871605101](https://github.com/ab2855/IS218-Game/actions/runs/47871605101) passed **27 server tests and 9 browser scenarios in each engine** (Chromium: 4.74 s / 26.25 s; WebKit: 3.54 s / 36.44 s). The subsequent hidden-control fix passed the same 27/9 in Chromium (3.37 s / 25.98 s). Its final WebKit run is still in dependency setup at publication; follow the current CI link for that result.
+
+Observed locally: 27 server tests passed in 7.81 s; JavaScript syntax passed; AST import inspection found no unused imports in the app/rules modules. A local guest browser check confirmed 154 independently animated letters, accurate text entry and stopping. HTML validation resolved 6 pages, 32 IDs and 148 local references before the final receipt links.
+
+New coverage:
+- Photo still visible at 1.9 seconds and hidden after 2 seconds; shake continues until 7 seconds total.
+- Additional mistakes cannot restart/extend an active effect.
+- Optional light pulse defaults off and uses a 3.5-second fade.
+- Keyboard switches stop pulse/scares immediately; Stop clears timers without later reactivation.
+- Two clean words activate independent letter motion; a mistake, switch or reduced motion stops it.
+- Input remains usable, exact race completion still saves, all five photos rotate, and the save-retry control stays hidden in normal play.
+- Reduced motion suppresses letter, shake and light animations.
+
+The first [run 47871094751](https://github.com/ab2855/IS218-Game/actions/runs/47871094751) passed 27 server tests and 8/9 browser scenarios in each engine. The timing test's pointer uncheck waited forever for a moving checkbox while its fake clock was paused. The corrected test uses keyboard focus/Space, preserving the immediate-stop assertion rather than deleting it.
+
+The old whole-passage movement timer/function, old image zoom and per-tick passage rebuild were removed. Course pattern-comparison functions remain used by their experiment tests. No account data or required learning evidence was deleted.
+
+Browser checks are synthetic; physical-phone testing and the real classmate task/retry remain pending.
+
+---
+
+## Earlier receipts
+
 # Supplied-photo integration — latest checks
 
 Photo commit: [824cde9](https://github.com/ab2855/IS218-Game/commit/824cde9a3429409bd86c5eaa3778fb28c84736d6).

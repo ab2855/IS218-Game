@@ -1,3 +1,23 @@
+# Latest gameplay update — annotated code, independent letters and longer effects
+
+Requested by Ashlee during owner testing. This is owner feedback, not a real classmate review.
+
+- Added labeled source sections for race state, accuracy/progress, typing events, effect timers, results/saves, account security and ownership checks.
+- Removed whole-paragraph movement timers/functions and the old image zoom. Letters are created once per passage, rather than rebuilding the passage every statistics tick.
+- Two clean words start independent letter drift. A mistake resets the streak. Motion stays inside the passage frame; typing is still possible.
+- Photo + shake lasts 2000 ms, followed by 5000 ms more shake. Scares do not overlap or extend one another. Stop, completion, replay and switching scares off clear the effects.
+- Added an optional dim light pulse, a smooth 3500 ms fade instead of rapid/high-contrast flashing. It defaults off. Reduced motion disables letter animation, shake and lighting animation.
+- Local browser inspection found an unwanted visible Retry saving control during normal play; the hidden-attribute rule now keeps it hidden until a save actually fails.
+- The Strategy comparison functions remain because course experiment tests use them. An AST import check found no unused imports in the app or rules module.
+
+Observed locally: JavaScript syntax passed; 27 server tests passed in 7.81 s; a guest browser walkthrough confirmed 154 independently animated letters, two-word activation, retained typing and Stop. The browser walkthrough was performed by AI, not a real peer or physical phone.
+
+The first CI timing run passed the existing 8 scenarios but timed out waiting to pointer-click a deliberately shaking checkbox while the test clock was frozen. The deterministic test now uses keyboard toggles to verify immediate control behavior. Failed run: https://github.com/ab2855/IS218-Game/actions/runs/47871094751 . Latest run results are linked in CHECKS.md. The effect build passed 27 server checks and 9 browser scenarios in both engines. The final hidden-control follow-up passed Chromium; WebKit dependency setup is still pending.
+
+Real classmate task/retry and physical-phone checks remain pending.
+
+---
+
 # Latest update — all five supplied photos imported
 
 The ZIP import succeeded. All five images from **PanicType Photos.zip** are bundled as `scare-1.webp` through `scare-5.webp`, preserving their original bytes. The jumpscare cycles through all five, centers the image with its aspect ratio preserved, and no longer references the two old mask photos. [Image record and hashes](ASSETS.md).

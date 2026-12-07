@@ -1,3 +1,9 @@
+## Current interface timing note
+
+The historical experiment below compared 3000 ms policies. After Ashlee requested a longer effect, the interface now prevents another scare until the 2000 ms photo plus 5000 ms post-photo shake completes. This seven-second non-overlap guard is an additional UI constraint; the historical Python experiment is not evidence of the new browser timing. Browser effect-boundary checks cover the current implementation. The tested comparison harness remains intentional course evidence, not unused production code.
+
+---
+
 # P1 / E1 — experiment evidence
 
 Date: November 30, 2026. Owner: Ashlee Borges. Implementation and checks assisted by ChatGPT.

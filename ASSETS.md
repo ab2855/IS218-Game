@@ -1,6 +1,6 @@
 # Scare image sources
 
-The five active jumpscare images were supplied by Ashlee in **PanicType Photos.zip**. They are bundled locally as `panictype/static/images/scare-1.webp` through `scare-5.webp`, preserving the supplied image bytes. They rotate on eligible mistakes. The display preserves each image's aspect ratio with contain sizing and a brief lunge animation; that zoom can crop the edges.
+The five active jumpscare images were supplied by Ashlee in **PanicType Photos.zip**. They are bundled locally as `panictype/static/images/scare-1.webp` through `scare-5.webp`, preserving the supplied image bytes. They rotate on eligible mistakes. The display preserves each image’s aspect ratio with contain sizing. The old zoom was removed; the photo shakes for two seconds, followed by five more seconds of screen shake. Supplied image bytes are unchanged.
 
 | Game file | Supplied ZIP filename | SHA-256 |
 | --- | --- | --- |
