@@ -46,13 +46,19 @@ body.light-pulse .light-wash { animation: gentle-light 2000ms ease-in-out infini
 [hidden] { display: none !important; }
 
 
-/* THREE-WORD WARNING: decorative text stays inside the passage and never takes focus. */
+
+/* Photo zoom uses its own property so the existing shake can run at the same time. */
+body.jump-shake .scare-face { animation: screen-jolt 180ms linear infinite, scare-depth 300ms ease-in-out infinite alternate; }
+@keyframes scare-depth { from { scale: .78; } to { scale: 1.3; } }
 .passage-stage { position: relative; }
-.behind-warning {
-  position: absolute; z-index: 2; inset: 25% .6rem auto; margin: 0;
-  pointer-events: none; user-select: none; text-align: center;
-  color: #ed303c; font: 900 clamp(1.8rem, 6vw, 4rem)/1.2 Georgia, serif;
-  letter-spacing: .025em; transform: rotate(-4deg);
-  text-shadow: 0 2px #770e18, 1px 5px #770e18, 1px 8px #770e18,
-    -2px 11px 1px #770e18, 0 0 14px #160305, 2px 2px 3px #000;
+.race-target {
+  position: absolute; z-index: 3; width: 56px; height: 56px; min-height: 56px;
+  padding: 0; border: 3px solid #f5edc9; border-radius: 50%; background: #a81528;
+  color: white; font: 44px/1 Consolas, monospace; cursor: crosshair; touch-action: manipulation;
+  transform: translate(-50%, -50%); box-shadow: 0 0 0 4px #101710;
 }
+.race-target:focus-visible { outline: 3px solid var(--lime); outline-offset: 5px; }
+#target-status { min-height: 1.5em; }
+.passage.upside-down { transform: rotate(180deg); }
+/* A static upside-down challenge remains; zoom, shake and letter drift respect reduced motion. */
+@media (prefers-reduced-motion: reduce) { body.jump-shake .scare-face { animation: none !important; scale: 1; } }

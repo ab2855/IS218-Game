@@ -10,6 +10,71 @@ let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
 let composing = false, blockedInput = false;
 let shakeTimer = null, cleanFrom = 0;
 let letterNodes = [];
+// TARGET CHALLENGE — client-side distraction; never changes saved race scoring.
+const TARGET_MS = 3000, FLIP_MS = 3000;
+let targetTimer = null, flipTimer = null, targetDeadline = 0, targetRemaining = TARGET_MS;
+let targetPending = false, targetOpen = false, scareRunning = false, cleanTargetWords = 0;
+const seenTargetWords = new Set();
+const target = $("race-target"), targetStatus = $("target-status");
+function resetTarget() {
+  clearTimeout(targetTimer); clearTimeout(flipTimer);
+  targetPending = targetOpen = false; targetRemaining = TARGET_MS; cleanTargetWords = 0;
+  seenTargetWords.clear(); target.hidden = true; targetStatus.textContent = "";
+  $("passage").classList.remove("upside-down");
+}
+function pauseTarget() {
+  if (!targetOpen || target.hidden) return;
+  targetRemaining = Math.max(0, targetDeadline - performance.now());
+  clearTimeout(targetTimer); target.hidden = true;
+  targetStatus.textContent = "Target paused during the scare.";
+}
+function missTarget() {
+  targetOpen = false; target.hidden = true; targetRemaining = TARGET_MS;
+  if (!active) return;
+  $("passage").classList.add("upside-down");
+  targetStatus.textContent = "Missed! Passage upside down for 3 seconds.";
+  clearTimeout(flipTimer);
+  flipTimer = setTimeout(() => {
+    $("passage").classList.remove("upside-down");
+    targetStatus.textContent = "";
+    updateTarget();
+  }, FLIP_MS);
+}
+function updateTarget() {
+  if (!active || scareRunning || $("passage").classList.contains("upside-down")) return;
+  if (!targetOpen && targetPending) {
+    targetPending = false; targetOpen = true; targetRemaining = TARGET_MS;
+    target.style.left = (15 + Math.random() * 65) + "%";
+    target.style.top = (18 + Math.random() * 52) + "%";
+  }
+  if (!targetOpen) return;
+  if (target.hidden) {
+    target.hidden = false;
+    targetDeadline = performance.now() + targetRemaining;
+    targetTimer = setTimeout(missTarget, targetRemaining);
+  }
+  targetStatus.textContent = "Hit the target: " + Math.max(0, (targetDeadline - performance.now()) / 1000).toFixed(1) + "s";
+}
+function countTargetWords() {
+  if (!passage.startsWith(buffer)) return;
+  for (const word of passage.matchAll(/\S+/g)) {
+    const end = word.index + word[0].length;
+    if (word.index < cleanFrom || end > buffer.length || seenTargetWords.has(end)) continue;
+    seenTargetWords.add(end);
+    cleanTargetWords++;
+    if (cleanTargetWords % 3 === 0) targetPending = true;
+  }
+}
+// Prevent pointer/touch focus loss so the phone keyboard and typing stay available.
+target.addEventListener("pointerdown", event => event.preventDefault());
+target.addEventListener("click", () => {
+  if (!active || !targetOpen || target.hidden || scareRunning) return;
+  if (performance.now() >= targetDeadline) { clearTimeout(targetTimer); missTarget(); return; }
+  clearTimeout(targetTimer); targetOpen = false; target.hidden = true; targetRemaining = TARGET_MS;
+  targetStatus.textContent = "Target hit!";
+  input.focus({preventScroll: true});
+});
+
 const PHOTO_MS = 1200, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
 let lastScare = null, shadowTimer = null, faceIndex = 0;
@@ -87,7 +152,7 @@ function draw() {
   $("pacer-progress").value = Math.min(100, elapsed / (passage.length / 5 / pacer * 60000) * 100);
   letterNodes.forEach(({node, position}) => node.classList.toggle("done", position < progress));
   input.classList.toggle("invalid", !passage.startsWith(buffer));
-  updateLetterMotion();
+  updateLetterMotion(); updateTarget();
   if (elapsed >= limit && active) stopRace("Time is up. This race was canceled without saving.");
 }
 
@@ -97,6 +162,8 @@ function stopEffects() {
   stopScream();
   shadow.hidden = true;
   document.body.classList.remove("jump-shake", "light-pulse");
+  scareRunning = false;
+  if (active) updateTarget();
 }
 
 function scare() {
@@ -104,6 +171,7 @@ function scare() {
   // Selected outcome: keep the simple conditional; no Strategy layer is needed in this UI.
   if (lastScare !== null && timestamp - lastScare < EFFECT_MS) return;
   lastScare = timestamp;
+  scareRunning = true; pauseTarget();
   faces.forEach((face, index) => { face.hidden = index !== faceIndex % faces.length; });
   faceIndex++;
   shadow.hidden = false;
@@ -125,7 +193,6 @@ function scare() {
 // 7. INDEPENDENT LETTER MOTION — two clean words enable it; errors and reduced motion stop it.
 function stopLetterMotion() {
   $("passage").classList.remove("letters-moving");
-  $("behind-warning").hidden = true;
 }
 
 function updateLetterMotion() {
@@ -134,8 +201,6 @@ function updateLetterMotion() {
   const allowed = active && passage.startsWith(buffer) &&
     cleanWords >= 2 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("passage").classList.toggle("letters-moving", allowed);
-  // Three clean completed words reveal a visual distraction without capturing input.
-  $("behind-warning").hidden = !(active && passage.startsWith(buffer) && cleanWords >= 3);
 }
 
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
@@ -143,7 +208,7 @@ function freeze() {
   active = false; syncMusic(); clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
-  stopEffects(); stopLetterMotion();
+  stopEffects(); stopLetterMotion(); resetTarget();
 }
 
 // 9. RESULTS — guest summary is temporary; the server validates and stores account results.
@@ -190,7 +255,7 @@ $("start").addEventListener("click", async () => {
       : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
     correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
-    stopEffects(); stopLetterMotion(); buildPassage();
+    resetTarget(); stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
     active = true; began = performance.now(); syncMusic();
     $("stop").disabled = false; $("passage-choice").disabled = true;
@@ -224,8 +289,9 @@ function acceptValue() {
     }
     attempts++;
     if (char === passage[buffer.length]) correct++;
-    else { mistakes++; cleanFrom = buffer.length + 1; stopLetterMotion(); scare(); }
+    else { mistakes++; cleanFrom = buffer.length + 1; cleanTargetWords = 0; stopLetterMotion(); scare(); }
     events.push({type: "insert", char}); buffer += char;
+    countTargetWords();
   }
   input.value = buffer;
   input.setSelectionRange(buffer.length, buffer.length);
