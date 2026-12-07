@@ -120,3 +120,10 @@ The source now has labeled sections:
 The old whole-passage roaming timer and old image zoom were removed. Letters are built once rather than rebuilt on every statistics update. The small Strategy comparison remains because the course experiment and tests use it.
 
 Current effects: photo + shake for 2 seconds, then 5 more seconds of shake. No overlapping scares. The optional light pulse is a dim 3.5-second fade, not a strobe. Reduced motion and the effect switches stop animations. Stop, finish and replay clear effect timers.
+
+
+## Approaching shadow
+
+One optional shadow adds visual tension above the typing area. Each race starts at 20/100 proximity: mistakes add 20, and each new clean word removes 8. Repeating an already rewarded word gives no extra relief. Proximity stays between 0 and 100; it never changes scores, saving or the ability to type. Replay resets it, and the Approaching shadow checkbox hides it. Reduced motion removes its transitions. No monster types were added.
+
+Checked December 7: 27 server tests and 10 browser scenarios passed in both Chromium and WebKit in [CI run 47891659939](https://github.com/ab2855/IS218-Game/actions/runs/47891659939). The new scenario checks approach, retreat, repeated-word protection, the cap, toggle, replay and completion. Manual browser input also showed clean words reducing proximity from 20 to 4, then a mistake raising it to 24 while typing remained focused. Human review and physical-phone testing remain pending.
