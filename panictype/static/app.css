@@ -44,3 +44,18 @@ body.light-pulse .light-wash { animation: gentle-light 3500ms ease-in-out infini
 
 /* Hidden controls must stay hidden even when button classes set display. */
 [hidden] { display: none !important; }
+
+/* APPROACHING SHADOW — bounded visual feedback, never over the typing field. */
+.danger-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.danger-heading h2 { font-size: 1.15rem; margin-bottom: .5rem; }
+#danger-state { font-size: 1rem; color: var(--muted); }
+.danger-track { position: relative; height: 8rem; overflow: hidden; margin: .8rem 0; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(90deg, #253020, #101810); }
+.player-marker { position: absolute; left: 1rem; bottom: 1rem; color: var(--lime); font: .875rem/1.5 Consolas, monospace; }
+.lurking-shadow { position: absolute; bottom: .75rem; left: var(--shadow-x,76%); width: 48px; height: 92px; border-radius: 48% 48% 15% 15%; background: #020402; box-shadow: 0 0 12px #020402; opacity: var(--shadow-opacity,.63); transform: translateX(-50%) scale(var(--shadow-scale,.6)); transform-origin: bottom center; transition: left 450ms ease, transform 450ms ease, opacity 450ms ease; }
+.shadow-eyes { position: absolute; top: 20px; left: 14px; width: 20px; height: 4px; }
+.shadow-eyes::before, .shadow-eyes::after { content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #b9c7a0; }
+.shadow-eyes::before { left: 0; }
+.shadow-eyes::after { right: 0; }
+#danger-meter { accent-color: #c69b85; margin-bottom: .5rem; }
+.shadow-approach .hint { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .lurking-shadow { transition: none; } }

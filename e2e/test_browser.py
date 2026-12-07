@@ -421,3 +421,42 @@ def test_two_second_photo_five_more_shake_pulse_and_immediate_stop(site, session
     page.clock.fast_forward(8000)
     playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake|light-pulse"))
     assert errors == [], errors
+
+
+def test_shadow_approaches_retreats_caps_and_resets(site, session):
+    browser, context, page, errors = session
+    page.goto(site + "/guest")
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    meter = page.locator("#danger-meter")
+    playwright.expect(meter).to_have_js_property("value", 20)
+    typing.press_sequentially("The hallway")
+    playwright.expect(meter).to_have_js_property("value", 4)
+    playwright.expect(typing).to_be_focused()
+    typing.press_sequentially("x")
+    playwright.expect(meter).to_have_js_property("value", 24)
+    playwright.expect(page.locator("#mistakes")).to_have_text("1")
+    typing.fill("")
+    typing.press_sequentially("The hallway")
+    # Repeating already rewarded words does not push the shadow farther back.
+    playwright.expect(meter).to_have_js_property("value", 24)
+    typing.press_sequentially(" sparkled")
+    playwright.expect(meter).to_have_js_property("value", 16)
+    for unused in range(6):
+        typing.press_sequentially("x")
+        typing.press("Backspace")
+    playwright.expect(meter).to_have_js_property("value", 100)
+    playwright.expect(page.locator("#danger-state")).to_contain_text("Very close")
+    playwright.expect(typing).to_be_enabled()
+    page.get_by_label("Approaching shadow", exact=True).uncheck()
+    playwright.expect(page.locator("#danger-panel")).to_be_hidden()
+    page.get_by_label("Approaching shadow", exact=True).check()
+    playwright.expect(page.locator("#danger-panel")).to_be_visible()
+    page.get_by_role("button", name="Stop", exact=True).click()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    playwright.expect(meter).to_have_js_property("value", 20)
+    typing.press_sequentially(page.locator("#passage").inner_text(), delay=2)
+    playwright.expect(page.locator("#guest-result")).to_be_visible()
+    playwright.expect(meter).to_have_js_property("value", 0)
+    assert errors == [], errors

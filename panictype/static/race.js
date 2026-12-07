@@ -10,6 +10,8 @@ let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
 let composing = false, blockedInput = false;
 let shakeTimer = null, cleanFrom = 0;
 let letterNodes = [];
+// Shadow proximity is visual feedback; it never changes server scores or saved records.
+let danger = 20, rewardedWords = new Set(), cleanWordBounds = new Map();
 const PHOTO_MS = 2000, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
 let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
@@ -36,6 +38,8 @@ async function api(path, data) {
 // 4. PASSAGE DISPLAY — build letters once so drawing statistics does not restart animation.
 function buildPassage() {
   letterNodes = [];
+  cleanWordBounds = new Map(Array.from(passage.matchAll(/\S+/g), word =>
+    [word.index + word[0].length, word.index]));
   const prompt = $("passage");
   prompt.replaceChildren();
   let position = 0;
@@ -122,12 +126,37 @@ function updateLetterMotion() {
   $("passage").classList.toggle("letters-moving", allowed);
 }
 
+// 7b. APPROACHING SHADOW — mistakes add proximity; each new clean word pushes it back.
+function renderDanger() {
+  $("danger-panel").hidden = !$("approaching-shadow").checked;
+  $("danger-meter").value = danger;
+  const level = danger < 35 ? "Distant" : danger < 70 ? "Watching" : danger < 100 ? "Close" : "Very close";
+  $("danger-state").textContent = active ? level + " · " + danger + " / 100" : "Start a race to face the shadow.";
+  const figure = $("approaching-figure");
+  figure.style.setProperty("--shadow-x", (86 - danger * 0.5) + "%");
+  figure.style.setProperty("--shadow-scale", String(0.5 + danger * 0.005));
+  figure.style.setProperty("--shadow-opacity", String(0.55 + danger * 0.004));
+}
+
+function changeDanger(amount) {
+  danger = Math.max(0, Math.min(100, danger + amount));
+  renderDanger();
+}
+
+function rewardCleanWord() {
+  const end = buffer.length, start = cleanWordBounds.get(end);
+  if (start === undefined || start < cleanFrom || rewardedWords.has(end) || !passage.startsWith(buffer)) return;
+  // Remember word positions so deleting/retyping the same word cannot earn extra relief.
+  rewardedWords.add(end);
+  changeDanger(-8);
+}
+
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
 function freeze() {
   active = false; clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
-  stopEffects(); stopLetterMotion();
+  stopEffects(); stopLetterMotion(); renderDanger();
 }
 
 // 9. RESULTS — guest summary is temporary; the server validates and stores account results.
@@ -178,13 +207,13 @@ $("start").addEventListener("click", async () => {
       ? {id: null, passage: $("passage-choice").selectedOptions[0].dataset.passage}
       : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
-    correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
+    correct = attempts = mistakes = 0; danger = 20; rewardedWords.clear(); cleanFrom = 0; lastScare = null; composing = blockedInput = false;
     stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
     active = true; began = performance.now();
     $("stop").disabled = false; $("passage-choice").disabled = true;
     status.textContent = "Race started. Type carefully; correct errors with Backspace.";
-    draw(); timer = setInterval(draw, 100); input.focus();
+    renderDanger(); draw(); timer = setInterval(draw, 100); input.focus();
   } catch (error) { status.textContent = error.message; $("start").disabled = false; }
 });
 
@@ -213,8 +242,9 @@ function acceptValue() {
     }
     attempts++;
     if (char === passage[buffer.length]) correct++;
-    else { mistakes++; cleanFrom = buffer.length + 1; stopLetterMotion(); scare(); }
+    else { mistakes++; cleanFrom = buffer.length + 1; changeDanger(20); stopLetterMotion(); scare(); }
     events.push({type: "insert", char}); buffer += char;
+    rewardCleanWord();
   }
   input.value = buffer;
   input.setSelectionRange(buffer.length, buffer.length);
@@ -239,6 +269,9 @@ input.addEventListener("compositionstart", () => { composing = true; });
 input.addEventListener("compositionend", () => { composing = false; acceptValue(); });
 input.addEventListener("paste", (event) => { event.preventDefault(); status.textContent = "Please type the passage; paste does not count."; });
 input.addEventListener("drop", (event) => { event.preventDefault(); });
+$("approaching-shadow").addEventListener("change", renderDanger);
+renderDanger();
+
 // 13. EFFECT SWITCHES — users can immediately stop a running effect.
 $("moving-letters").addEventListener("change", updateLetterMotion);
 $("scares").addEventListener("change", () => { if (!$("scares").checked) stopEffects(); });
