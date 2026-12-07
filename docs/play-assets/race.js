@@ -1,4 +1,10 @@
 "use strict";
+// FUTURISTIC HUD PRESENTATION — CSS scenery, shared chase track and end-of-race feedback.
+document.body.classList.add("horror-race");
+const room = document.createElement("div");
+room.className = "neon-world"; room.setAttribute("aria-hidden", "true");
+room.innerHTML = '<div class="neon-grid"></div><div class="hud-orbit"><i></i><b></b></div><div class="signal-lines"></div>';
+document.body.prepend(room);
 // 1. PAGE ELEMENTS AND SETTINGS — read controls, account mode and race limits.
 const $ = (id) => document.getElementById(id);
 const input = $("typing"), status = $("race-status");
@@ -183,6 +189,8 @@ function draw() {
   const progress = passage.startsWith(buffer) ? buffer.length : Math.max(0, buffer.length - 1);
   $("you-progress").value = progress / passage.length * 100;
   $("pacer-progress").value = Math.min(100, elapsed / (passage.length / 5 / pacer * 60000) * 100);
+  $("you-runner").style.left = (6 + Math.min(100, $("you-progress").value) * .88) + "%";
+  $("shadow-runner").style.left = (6 + $("pacer-progress").value * .88) + "%";
   letterNodes.forEach(({node, position}) => node.classList.toggle("done", position < progress));
   input.classList.toggle("invalid", !passage.startsWith(buffer));
   updateLetterMotion(); updateTarget();
@@ -238,7 +246,7 @@ function updateLetterMotion() {
 
 // 8. STOP AND RESET — every effect is canceled on stop, timeout, replay or completion.
 function freeze() {
-  active = false; $("how-to-open").disabled = false; syncMusic(); clearInterval(timer); input.disabled = true;
+  active = false; document.body.classList.remove("race-active"); $("how-to-open").disabled = false; syncMusic(); clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
   stopEffects(); stopLetterMotion(); resetTarget();
@@ -249,7 +257,8 @@ async function saveResult() {
   if (guest) {
     const elapsed = Math.max(1, performance.now() - began);
     const pacerTime = passage.length / 5 / pacer * 60000;
-    $("guest-outcome").textContent = elapsed < pacerTime ? "You beat the shadow!" : elapsed === pacerTime ? "A perfect tie." : "The shadow got there first.";
+    $("guest-outcome").textContent = elapsed < pacerTime ? "YOU ESCAPED." : elapsed === pacerTime ? "A CLOSE CALL." : "THE SHADOW CAUGHT YOU.";
+    $("guest-result").classList.toggle("caught", elapsed > pacerTime);
     $("guest-stats").textContent = (correct / 5 / (elapsed / 60000)).toFixed(2) + " WPM · " + (correct / attempts * 100).toFixed(2) + "% accuracy · " + mistakes + " mistakes · " + (elapsed / 1000).toFixed(2) + " seconds";
     $("guest-result").hidden = false;
     status.textContent = "Guest race complete. This result was not saved.";
@@ -290,9 +299,9 @@ $("start").addEventListener("click", async () => {
     correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
     resetTarget(); stopEffects(); stopLetterMotion(); buildPassage();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
-    active = true; $("how-to-open").disabled = true; began = performance.now(); syncMusic();
+    active = true; document.body.classList.add("race-active"); $("how-to-open").disabled = true; began = performance.now(); syncMusic();
     $("stop").disabled = false; $("passage-choice").disabled = true;
-    status.textContent = "Race started. Type carefully; correct errors with Backspace.";
+    status.textContent = "The chase has started. Keep your hands steady.";
     draw(); timer = setInterval(draw, 100); input.focus();
   } catch (error) { status.textContent = error.message; $("start").disabled = false; }
 });
@@ -363,3 +372,6 @@ $("how-to-close").addEventListener("click", () => howTo.close());
 $("how-to-open").addEventListener("click", () => howTo.showModal());
 howTo.addEventListener("close", () => { if (!active) $("start").focus(); });
 howTo.showModal();
+
+$("play-again").addEventListener("click", () => { $("start").click(); input.scrollIntoView({block: "center", behavior: "instant"}); });
+

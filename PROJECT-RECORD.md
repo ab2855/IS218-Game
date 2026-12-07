@@ -217,3 +217,9 @@ Checked: 27 local server tests passed; JavaScript syntax passed. Manual browser 
 Changed: added a public guest-only export at [Play PanicType](https://ab2855.github.io/IS218-Game/play.html), generated from the existing Flask guest screen and the same game assets. Added a short pre-play dialog with keyboard dismissal and a reopen control. Research/work logs remain separate. Account storage still uses the Python server and needs public hosting.
 Checked: 27 local server tests passed. Manual browser check observed the guide before play, dismissal, race start and a bubble. Public guest deployment and full public playthrough are checked separately during publication. Added a guide browser scenario; no new automated browser run is claimed yet.
 Next: connect server hosting for accounts/private history and verify HTTPS + persistence across a restart. Physical-phone input and the real peer task/retry are still pending.
+
+
+## Futuristic visual iteration
+Changed: replaced the plain race presentation with an original CSS neon grid, cyan/violet HUD, shared chase track, larger typing area, glowing bubbles and dramatic win/loss presentation. The How to Play popup and existing race, scare and target rules remain. The large title hides during active play. Added a direct Race again button and reduced-motion support for decorative orbit movement. Public export shares the source assets; asset content hashes prevent stale visuals.
+Checked: 27 server tests passed. Manual browser checks observed guide dismissal, a complete guest race, YOU ESCAPED result, replay restoring enabled typing, and a 390px layout without horizontal overflow. These browser checks used synthetic input, not a physical phone or human peer review. No new audio compatibility claim is made.
+Next: Ashlee reviews the visual direction; physical-phone keyboard testing and the real peer task/retry remain pending.
