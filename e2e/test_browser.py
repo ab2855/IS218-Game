@@ -189,7 +189,7 @@ def test_wrapped_typing_and_reduced_motion(site, session):
     assert typing.evaluate("(el) => el.tagName") == "TEXTAREA"
     # Bundled pictures must load; no remote image dependency while playing.
     assert page.locator(".scare-face").evaluate_all(
-        "(images) => images.length === 2 && images.every(i => i.complete && i.naturalWidth > 0)"
+        "(images) => images.length === 5 && images.every(i => i.complete && i.naturalWidth > 0)"
     )
     typing.press_sequentially("x")
     playwright.expect(page.locator("#shadow")).to_be_visible()
@@ -341,4 +341,26 @@ def test_reduced_motion_prevents_roaming(site, session):
     playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
     assert page.locator("#passage").evaluate("el => getComputedStyle(el).transform") == "none"
     page.get_by_role("button", name="Stop", exact=True).click()
+    assert errors == [], errors
+
+
+def test_all_five_supplied_scare_images_rotate(site, session):
+    browser, context, page, errors = session
+    page.clock.install()
+    page.goto(site + "/guest")
+    page.get_by_label("Shadow scares", exact=True).check()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    for number in range(1, 6):
+        typing.press_sequentially("x")
+        playwright.expect(page.locator("#shadow")).to_be_visible()
+        visible = page.locator(".scare-face:not([hidden])")
+        playwright.expect(visible).to_have_count(1)
+        playwright.expect(visible).to_have_attribute("src", re.compile(rf"scare-{number}\.webp$"))
+        assert visible.evaluate("img => img.complete && img.naturalWidth > 0")
+        typing.press("Backspace")
+        page.clock.fast_forward(3100)
+    page.get_by_role("button", name="Stop", exact=True).click()
+    playwright.expect(page.locator("#shadow")).to_be_hidden()
     assert errors == [], errors

@@ -1,8 +1,15 @@
-# Image credits
+# Scare image sources
 
-Two non-graphic Halloween mask photographs are bundled locally so jump scares do not depend on remote image requests during play. The effect alternates between them; CSS crops/zooms their display.
+The five active jumpscare images were supplied by Ashlee in **PanicType Photos.zip**. They are bundled locally as `panictype/static/images/scare-1.webp` through `scare-5.webp`, preserving the supplied image bytes. They rotate on eligible mistakes. The display fits each image inside the screen with black space around it when needed.
 
-- **weathered-mask.jpg** — Rob Griffin, “A close up of a mask on a pile of wood”, published July 23, 2024. Source: https://unsplash.com/photos/a-close-up-of-a-mask-on-a-pile-of-wood-6mPH67fcaZs . Download: https://images.unsplash.com/photo-1724380597255-944485791d3d?w=960&q=85&fit=crop
-- **illuminated-mask.jpg** — Alex Perez, “Purge / a black and white photo of a person wearing a mask”, published February 4, 2018. Source: https://unsplash.com/photos/a-black-and-white-photo-of-a-person-wearing-a-mask-7tlo-TmB_38 . Download: https://images.unsplash.com/photo-1517778117340-f28b768ad8ed?w=960&q=85&fit=crop
+| Game file | Supplied ZIP filename | SHA-256 |
+| --- | --- | --- |
+| scare-1.webp | ChatGPT Image Dec 6, 2026, 09_01_05 PM.webp | 757f379cdbb6aefae5a87cac5a28cfd360f493b576fe22b868deb2585bcf708a |
+| scare-2.webp | ChatGPT Image Dec 6, 2026, 09_01_23 PM.webp | c641458ba7f0b457ed7409faf947b78ec996b81d6bfd495401edd6e1f2bebc03 |
+| scare-3.webp | ChatGPT Image Dec 6, 2026, 09_01_29 PM.webp | 38a4309db48b2ea8b4a6156cdad6f0e32316691dc72d98bba1a6354c44cb3902 |
+| scare-4.webp | ChatGPT Image Dec 6, 2026, 09_01_34 PM.webp | 371b12f2045efea5585a61a2313ded7d801e48b7d4f1863174fb707e2b324639 |
+| scare-5.webp | ChatGPT Image Dec 6, 2026, 09_01_39 PM.webp | 22d8b9762526c1919dc244ff96a786937f88f7d5ba84a5c8b5e8a35d3b83d9e5 |
 
-Both source pages identify the photographs as free under the Unsplash License: https://unsplash.com/license . Source/license checked November 30, 2026. This is not a collection of Five Nights at Freddy's game assets and no affiliation is claimed.
+Original creators, internet source URLs and license details were not supplied. ZIP filenames alone do not establish authorship or AI generation. No affiliation with a commercial horror franchise is claimed.
+
+These replace the two earlier Unsplash mask photos. Their credits remain in Git history; the unused image files were removed from the current build. Images were inspected and matched to the supplied five-picture set. Earlier failed imports in the project record are historical; the ZIP import succeeded.
