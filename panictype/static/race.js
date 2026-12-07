@@ -5,6 +5,7 @@ const csrf = document.querySelector('meta[name="csrf-token"]').content;
 let raceId = null, passage = "", buffer = "", events = [], active = false;
 let began = 0, timer = null, correct = 0, attempts = 0, mistakes = 0;
 let composing = false, blockedInput = false;
+let shakeTimer = null, roamTimer = null, cleanFrom = 0;
 let lastScare = null, soundContext = null, shadowTimer = null, faceIndex = 0;
 const shadow = $("shadow");
 const faces = Array.from(shadow.querySelectorAll(".scare-face"));
@@ -37,6 +38,7 @@ function draw() {
   done.textContent = passage.slice(0, progress);
   $("passage").replaceChildren(done, document.createTextNode(passage.slice(progress)));
   input.classList.toggle("invalid", !passage.startsWith(buffer));
+  updateRoaming();
   if (elapsed >= limit && active) stopRace("Time is up. This race was canceled without saving.");
 }
 
@@ -52,8 +54,9 @@ function scare() {
   clearTimeout(shadowTimer);
   shadowTimer = setTimeout(() => {
     shadow.hidden = true;
-    document.body.classList.remove("jump-shake");
   }, 220);
+  clearTimeout(shakeTimer);
+  shakeTimer = setTimeout(() => document.body.classList.remove("jump-shake"), 900);
   if ($("sound").checked && soundContext) {
     const oscillator = soundContext.createOscillator(), gain = soundContext.createGain();
     oscillator.frequency.value = 120;
@@ -64,11 +67,39 @@ function scare() {
   }
 }
 
+function stopRoaming() {
+  clearInterval(roamTimer); roamTimer = null;
+  $("passage").classList.remove("roaming");
+  $("passage").style.transform = "";
+}
+
+function movePassage() {
+  const stage = $("passage-stage"), prompt = $("passage");
+  // Keep the text inside its own frame; never cover the typing box or controls.
+  const roomX = Math.max(0, stage.clientWidth - prompt.offsetWidth - 32);
+  const roomY = Math.max(0, stage.clientHeight - prompt.offsetHeight - 32);
+  prompt.style.transform = "translate(" + Math.round(Math.random() * roomX) + "px," +
+    Math.round(Math.random() * roomY) + "px)";
+}
+
+function updateRoaming() {
+  const cleanWords = Array.from(passage.matchAll(/\S+/g)).filter(
+    word => word.index >= cleanFrom && word.index + word[0].length <= buffer.length).length;
+  const allowed = active && $("moving-words").checked && passage.startsWith(buffer) &&
+    cleanWords >= 2 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!allowed) { if (roamTimer !== null) stopRoaming(); return; }
+  if (roamTimer === null) {
+    $("passage").classList.add("roaming");
+    movePassage();
+    roamTimer = setInterval(movePassage, 1400);
+  }
+}
+
 function freeze() {
   active = false; clearInterval(timer); input.disabled = true;
   $("stop").disabled = true; $("start").disabled = false;
   $("passage-choice").disabled = false; $("shadow").hidden = true;
-  clearTimeout(shadowTimer);
+  clearTimeout(shadowTimer); clearTimeout(shakeTimer); stopRoaming();
   document.body.classList.remove("jump-shake");
 }
 
@@ -118,7 +149,8 @@ $("start").addEventListener("click", async () => {
       ? {id: null, passage: $("passage-choice").selectedOptions[0].dataset.passage}
       : await api("/api/races", {passage_id: $("passage-choice").value});
     raceId = result.id; passage = result.passage; buffer = ""; events = [];
-    correct = attempts = mistakes = 0; lastScare = null; composing = blockedInput = false;
+    correct = attempts = mistakes = 0; cleanFrom = 0; lastScare = null; composing = blockedInput = false;
+    clearTimeout(shakeTimer); document.body.classList.remove("jump-shake"); stopRoaming();
     input.value = ""; input.disabled = false; input.classList.remove("invalid");
     active = true; began = performance.now();
     $("stop").disabled = false; $("passage-choice").disabled = true;
@@ -151,7 +183,7 @@ function acceptValue() {
     }
     attempts++;
     if (char === passage[buffer.length]) correct++;
-    else { mistakes++; scare(); }
+    else { mistakes++; cleanFrom = buffer.length + 1; stopRoaming(); scare(); }
     events.push({type: "insert", char}); buffer += char;
   }
   input.value = buffer;
@@ -176,5 +208,6 @@ input.addEventListener("compositionstart", () => { composing = true; });
 input.addEventListener("compositionend", () => { composing = false; acceptValue(); });
 input.addEventListener("paste", (event) => { event.preventDefault(); status.textContent = "Please type the passage; paste does not count."; });
 input.addEventListener("drop", (event) => { event.preventDefault(); });
+$("moving-words").addEventListener("change", updateRoaming);
 $("stop").addEventListener("click", () => stopRace("Race stopped. No completed result was saved."));
 $("retry").addEventListener("click", saveResult);

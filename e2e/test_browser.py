@@ -286,3 +286,59 @@ def test_touch_keyboard_word_commits_and_saved_round_trip(site, session):
         touch_context.tracing.stop(path=str(ARTIFACTS / "touch-trace.zip"))
         touch_context.close()
     assert errors == [], errors
+
+
+def test_clean_words_roam_mistake_shake_and_finish(site, session):
+    browser, context, page, errors = session
+    create_account(page, site, "roaming_user")
+    sign_in(page, site, "roaming_user")
+    page.goto(site + "/race")
+    page.get_by_label("Shadow scares", exact=True).check()
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    passage = page.locator("#passage").inner_text()
+    first_two = " ".join(passage.split()[:2])
+    typing.press_sequentially(first_two[:-1])
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    typing.press_sequentially(first_two[-1])
+    playwright.expect(page.locator("#passage")).to_have_class(re.compile("roaming"))
+    playwright.expect(typing).to_be_focused()
+    assert typing.evaluate("el => getComputedStyle(el).transform") == "none"
+    # Movement remains inside the prompt frame and cannot cover the input.
+    assert page.locator("#passage").evaluate("""el => {
+        const text = el.getBoundingClientRect(), stage = el.parentElement.getBoundingClientRect();
+        return text.left >= stage.left && text.right <= stage.right + 1 &&
+               text.top >= stage.top && text.bottom <= stage.bottom + 1;
+    }""")
+    page.get_by_label("Moving words", exact=True).uncheck()
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    page.get_by_label("Moving words", exact=True).check()
+    typing.focus()
+    typing.press_sequentially("x")  # Expected next character is a space.
+    playwright.expect(page.locator("#mistakes")).to_have_text("1")
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    # The quick image closes before the longer shake ends.
+    playwright.expect(page.locator("#shadow")).to_be_hidden(timeout=1000)
+    playwright.expect(page.locator("body")).to_have_class(re.compile("jump-shake"))
+    playwright.expect(typing).to_be_enabled()
+    playwright.expect(page.locator("body")).not_to_have_class(re.compile("jump-shake"), timeout=2000)
+    typing.press("Backspace")
+    typing.press_sequentially(passage[len(first_two):], delay=3)
+    playwright.expect(page).to_have_url(re.compile(r"/results/"))
+    playwright.expect(page.get_by_text("RESULT SAVED TO YOUR ACCOUNT", exact=True)).to_be_visible()
+    assert errors == [], errors
+
+
+def test_reduced_motion_prevents_roaming(site, session):
+    browser, context, page, errors = session
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(site + "/guest")
+    page.get_by_role("button", name="Start race", exact=True).click()
+    typing = page.get_by_label("Type the passage here", exact=True)
+    playwright.expect(typing).to_be_enabled()
+    typing.press_sequentially("The hallway")
+    playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("roaming"))
+    assert page.locator("#passage").evaluate("el => getComputedStyle(el).transform") == "none"
+    page.get_by_role("button", name="Stop", exact=True).click()
+    assert errors == [], errors
