@@ -11,7 +11,9 @@ A local account-based typing racer for IS218, by Ashlee Borges. Type an exact pa
 - [Actual check receipts](CHECKS.md) · [Server tests](tests/test_app.py) · [Browser playthrough](BROWSER-PLAYTHROUGH.md)
 - [Classmate feedback and next task](https://github.com/ab2855/IS218-Game/issues/1)
 - [Pattern/AI experiment results](EXPERIMENT.md)
-- [Research site](https://ab2855.github.io/IS218-Game/)
+- [Game website and setup](https://ab2855.github.io/IS218-Game/)
+- [Project log](https://ab2855.github.io/IS218-Game/log.html)
+- [Programming research](https://ab2855.github.io/IS218-Game/research.html)
 - [Distinct career research](https://ashlee-career-fieldnotes.miniaturewombat.chatgpt.site/)
 
 ## Open the app on Windows

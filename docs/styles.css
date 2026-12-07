@@ -15,3 +15,50 @@ nav a,.outline,.actions>a,.button,.source a,.callout>a:not(.button),summary,foot
 #improve-and-hand-off { max-width: 1100px; }
 #improve-and-hand-off pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); background: #edf0e5; font-size: .875rem; }
 #improve-and-hand-off a, #improve-and-hand-off td { overflow-wrap: anywhere; }
+
+/* Shared navigation keeps playing separate from the course record. */
+.site-tabs { gap: .4rem; flex-wrap: wrap; }
+.site-tabs a { padding: .65rem 1rem; min-height: 44px; display: inline-flex; align-items: center; border: 1px solid transparent; font-size: 1rem; }
+.site-tabs a[aria-current="page"] { border-color: var(--ink); background: var(--lime); font-weight: 600; }
+.portal-page h1 { max-width: 16ch; }
+.play-section, .log-intro { max-width: 1100px; margin: auto; padding: 2.5rem 5%; }
+.play-section + .play-section { border-top: 1px solid var(--line); }
+.play-section h2 { font-size: clamp(1.75rem, 3vw, 2.6rem); letter-spacing: -.03em; }
+.feature-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2rem; }
+.feature-row h2, .feature-row h3 { font-size: 1.25rem; margin-bottom: .75rem; letter-spacing: -.02em; }
+.feature-row p { margin-bottom: .6rem; }
+.game-hero { padding-top: 4rem; padding-bottom: 3rem; }
+.game-preview { background: #172018; color: #ecf2df; padding: 2rem; border-radius: .5rem; box-shadow: 10px 10px 0 #dce4ce; }
+.preview-top { display: flex; justify-content: space-between; gap: 1rem; color: #d2ed96; font: .875rem/1.5 var(--mono); }
+.preview-top span { color: #bac5b0; }
+.preview-passage { font: 1.5rem/1.85 var(--mono); padding: 2rem 0 1rem; }
+.preview-passage span { color: #d2ed96; border-bottom: 2px solid #d2ed96; }
+.preview-track { margin: 1rem 0 1.5rem; }
+.preview-track span, .preview-note, .preview-caption { font-size: .875rem; }
+.preview-track progress { display: block; width: 100%; height: 1rem; margin-top: .5rem; accent-color: #d2ed96; }
+.preview-note { color: #c3cdb7; }
+.preview-caption { font-family: var(--mono); color: #bac5b0; }
+.setup-section { max-width: 850px; }
+.portal-page details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.portal-page summary { cursor: pointer; font-size: 1rem; font-weight: 600; padding: .25rem 0; }
+.portal-page details[open] summary { margin-bottom: 1rem; }
+.portal-page pre { max-width: 100%; overflow-x: auto; padding: 1rem; background: #edf0e5; border: 1px solid var(--line); font-size: .875rem; }
+.change-list { padding-left: 1.25rem; }
+.change-list li { padding-left: .5rem; margin: 0 0 1.25rem; }
+.change-list p { margin: .25rem 0 0; }
+.checkpoint-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.checkpoint-links a { padding: 1.25rem; border: 1px solid var(--line); text-decoration: none; }
+.checkpoint-links a:hover { border-color: var(--red); }
+.checkpoint-links strong, .checkpoint-links span { display: block; }
+.checkpoint-links span { color: var(--muted); margin-top: .35rem; }
+@media (max-width: 680px) {
+  .site-tabs { justify-content: flex-start; gap: .3rem; }
+  .site-tabs a { padding: .55rem .8rem; font-size: .9375rem; }
+  .feature-row, .checkpoint-links { grid-template-columns: 1fr; gap: 1.4rem; }
+  .play-section, .log-intro { padding: 2rem 6%; }
+  .game-hero { padding-top: 2rem; }
+  .game-preview { padding: 1.4rem; }
+  .preview-passage { font-size: 1.2rem; }
+}
+
+.game-hero .intro { font-size: 1rem; }
