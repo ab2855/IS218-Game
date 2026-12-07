@@ -520,3 +520,32 @@ def test_target_pauses_through_scare_and_photo_zooms(site, session):
     page.locator("#stop").press("Enter")
     playwright.expect(page.locator("#passage")).not_to_have_class(re.compile("upside-down"))
     assert not errors
+
+
+def test_bubble_is_large_hops_and_pops_without_losing_typing_focus(site, session):
+    from datetime import datetime, timezone
+    _, _, page, errors = session
+    page.clock.install(time=datetime(2030, 1, 1, tzinfo=timezone.utc))
+    page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
+    page.goto(site + "/guest")
+    page.locator("#start").click()
+    page.locator("#typing").press_sequentially("The hallway sparkled")
+    bubble = page.locator("#race-target")
+    before = bubble.bounding_box()
+    assert before["width"] >= 80 and before["height"] >= 80
+    page.mouse.move(0, 0)
+    page.clock.fast_forward(750)
+    after = bubble.bounding_box()
+    assert (before["x"], before["y"]) != (after["x"], after["y"])
+    typing_box = page.locator("#typing").bounding_box()
+    assert after["y"] + after["height"] < typing_box["y"]
+    bubble.click()
+    playwright.expect(bubble).to_be_hidden()
+    playwright.expect(page.locator("#bubble-pop")).to_be_visible()
+    playwright.expect(page.locator("#typing")).to_be_focused()
+    page.clock.fast_forward(240)
+    playwright.expect(page.locator("#bubble-pop")).to_be_hidden()
+    page.locator("#stop").click()
+    page.clock.fast_forward(5000)
+    playwright.expect(bubble).to_be_hidden()
+    assert not errors

@@ -12,12 +12,35 @@ let shakeTimer = null, cleanFrom = 0;
 let letterNodes = [];
 // TARGET CHALLENGE — client-side distraction; never changes saved race scoring.
 const TARGET_MS = 3000, FLIP_MS = 3000;
+let hopTimer = null, popTimer = null;
 let targetTimer = null, flipTimer = null, targetDeadline = 0, targetRemaining = TARGET_MS;
 let targetPending = false, targetOpen = false, scareRunning = false, cleanTargetWords = 0;
 const seenTargetWords = new Set();
 const target = $("race-target"), targetStatus = $("target-status");
+// Bubble hops stay inside the visible screen, above the typing field.
+const bubblePop = $("bubble-pop");
+document.body.appendChild(target); document.body.appendChild(bubblePop);
+function moveBubble() {
+  const view = window.visualViewport;
+  const width = view ? view.width : window.innerWidth;
+  const height = view ? view.height : window.innerHeight;
+  const size = target.getBoundingClientRect().width || 96;
+  const topOfInput = input.getBoundingClientRect().top;
+  const maxX = Math.max(8, width - size - 8);
+  const maxY = Math.max(8, Math.min(height - size - 8, topOfInput - size - 12));
+  target.style.left = (8 + Math.random() * (maxX - 8)) + "px";
+  target.style.top = (8 + Math.random() * (maxY - 8)) + "px";
+}
+function startBubbleHops() {
+  clearInterval(hopTimer); moveBubble();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  hopTimer = setInterval(() => {
+    if (targetOpen && !target.hidden && !target.matches(":hover") && document.activeElement !== target) moveBubble();
+  }, 750);
+}
 function resetTarget() {
-  clearTimeout(targetTimer); clearTimeout(flipTimer);
+  clearTimeout(targetTimer); clearTimeout(flipTimer); clearInterval(hopTimer); clearTimeout(popTimer);
+  bubblePop.hidden = true;
   targetPending = targetOpen = false; targetRemaining = TARGET_MS; cleanTargetWords = 0;
   seenTargetWords.clear(); target.hidden = true; targetStatus.textContent = "";
   $("passage").classList.remove("upside-down");
@@ -25,10 +48,11 @@ function resetTarget() {
 function pauseTarget() {
   if (!targetOpen || target.hidden) return;
   targetRemaining = Math.max(0, targetDeadline - performance.now());
-  clearTimeout(targetTimer); target.hidden = true;
+  clearTimeout(targetTimer); clearInterval(hopTimer); target.hidden = true;
   targetStatus.textContent = "Target paused during the scare.";
 }
 function missTarget() {
+  clearInterval(hopTimer);
   targetOpen = false; target.hidden = true; targetRemaining = TARGET_MS;
   if (!active) return;
   $("passage").classList.add("upside-down");
@@ -44,12 +68,12 @@ function updateTarget() {
   if (!active || scareRunning || $("passage").classList.contains("upside-down")) return;
   if (!targetOpen && targetPending) {
     targetPending = false; targetOpen = true; targetRemaining = TARGET_MS;
-    target.style.left = (15 + Math.random() * 65) + "%";
-    target.style.top = (18 + Math.random() * 52) + "%";
+
   }
   if (!targetOpen) return;
   if (target.hidden) {
     target.hidden = false;
+    startBubbleHops();
     targetDeadline = performance.now() + targetRemaining;
     targetTimer = setTimeout(missTarget, targetRemaining);
   }
@@ -66,14 +90,23 @@ function countTargetWords() {
   }
 }
 // Prevent pointer/touch focus loss so the phone keyboard and typing stay available.
-target.addEventListener("pointerdown", event => event.preventDefault());
-target.addEventListener("click", () => {
+target.addEventListener("pointerenter", () => clearInterval(hopTimer));
+target.addEventListener("pointerdown", event => { event.preventDefault(); clearInterval(hopTimer); hitBubble(); });
+window.addEventListener("resize", () => { if (targetOpen && !target.hidden) moveBubble(); });
+function hitBubble() {
   if (!active || !targetOpen || target.hidden || scareRunning) return;
   if (performance.now() >= targetDeadline) { clearTimeout(targetTimer); missTarget(); return; }
+  const bounds = target.getBoundingClientRect();
+  bubblePop.style.left = bounds.left + "px"; bubblePop.style.top = bounds.top + "px";
+  bubblePop.style.width = bounds.width + "px"; bubblePop.style.height = bounds.height + "px";
+  clearTimeout(popTimer); bubblePop.hidden = false;
+  popTimer = setTimeout(() => { bubblePop.hidden = true; }, 240);
+  clearInterval(hopTimer);
   clearTimeout(targetTimer); targetOpen = false; target.hidden = true; targetRemaining = TARGET_MS;
-  targetStatus.textContent = "Target hit!";
+  targetStatus.textContent = "Pop! Bubble hit!";
   input.focus({preventScroll: true});
-});
+}
+target.addEventListener("click", hitBubble);
 
 const PHOTO_MS = 1200, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
