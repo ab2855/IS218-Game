@@ -1,3 +1,17 @@
+## Latest gameplay change: clean words and longer shake
+
+Code: [c8ba86c](https://github.com/ab2855/IS218-Game/commit/c8ba86c5b29fddc351d9a631506c39adea1ead00).
+
+Requested by Ashlee: use five supplied photos, extend shake and move words after two clean words while typing/mistake feedback continue.
+
+Implemented: the reading passage roams within a bounded frame after two complete words without an intervening mistake. The input box and controls are not part of this movement. A mistake resets the streak; the word containing that mistake does not count toward the next two clean words. Turning Moving words off, stopping, finishing or reduced motion disables roaming. The optional screen shake lasts 900 ms (five 180 ms cycles) while the quick image cut remains 220 ms, with the same 3 s cooldown. Events and server scoring are unchanged.
+
+Pending: the requested photos could not be imported from the attachments. The existing two bundled mask photos remain; no replacement is claimed. Real classmate and physical-phone tests remain pending.
+
+Checks: 26 local server tests passed in 6.97 s; JS syntax passed. Browser CI: https://github.com/ab2855/IS218-Game/actions/runs/47727428461 — Chromium and WebKit both passed the server and 7 browser scenarios. Tests cover the two-word threshold, movement toggle, containment, focus/continued typing, mistake reset, longer shake, saved finish and reduced motion. These are automated checks, not physical-phone or peer observations.
+
+---
+
 # Current checkpoint — Improve and Hand Off (December 6, 2026)
 
 Submission: https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off

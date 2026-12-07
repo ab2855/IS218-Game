@@ -1,3 +1,18 @@
+# Latest gameplay checks — longer shake and moving passage
+
+Tested commit: [c8ba86c](https://github.com/ab2855/IS218-Game/commit/c8ba86c5b29fddc351d9a631506c39adea1ead00).
+[CI run 47727428461](https://github.com/ab2855/IS218-Game/actions/runs/47727428461): both Chromium and WebKit passed server tests and the 7 browser scenarios.
+
+Observed locally: 26 server tests passed in 6.97 s; JS syntax passed; research file/fragment validation passed (4 pages, 27 IDs, 115 references).
+
+New browser coverage: no movement before the second word is complete; movement after two clean words; typing focus retained and input untransformed; passage contained in its frame; off switch; mistakes reset movement and still trigger the optional scare; quick image hidden while the longer shake continues; shake ends; typing completes and server result saves; reduced motion suppresses roaming. Earlier account, privacy, password, guest and touch-input scenarios remain included.
+
+Pending: replacement of the five requested photos (attachment import failed; original photos unchanged), physical phone checks and real classmate retry. No human or device check is inferred from CI.
+
+---
+
+## Earlier receipts
+
 # Latest checks — December 6, 2026
 
 Commit tested: [3eaf31a1f937d16c0987413892957d66d8163010](https://github.com/ab2855/IS218-Game/commit/3eaf31a1f937d16c0987413892957d66d8163010).
