@@ -35,3 +35,9 @@ Ashlee supplied `xtremefreddy-game-music-loop-7-145285.mp3` in a ZIP. Bundled un
 
 ## Jumpscare sound (December 7)
 Ashlee supplied `universfield-male-death-scream-123078.mp3` in a ZIP; bundled unchanged as `panictype/static/audio/jump-scare.mp3`. Source/license documentation was not supplied or independently verified. Replaces the synthesized tone. Plays once per accepted scare, for at most the 2-second photo interval; Sound off, scares off, stop and race completion stop it immediately. Background music remains independent. No loop on the scream.
+
+
+## Fifth photo and exclusive reaction sound
+Ashlee supplied the fifth photo (`campus-5.webp`) and `freesound_community-aww-cute-reaction-6208.mp3` (`audio/photo-reaction.mp3`). Both are bundled unchanged. Only the fifth photo selects this clip; the other four select the existing scream. The photo interval ends playback, and Sound off / Stop / completion stop both clips. The reaction does not loop. Original source/license documentation was not supplied or independently verified.
+
+Observed browser check: the first four images left the reaction paused; the fifth played the reaction while the scream remained paused. Turning Sound off stopped both. All 27 server tests passed. Added a deterministic browser routing/mute regression test; no new CI result is claimed here.

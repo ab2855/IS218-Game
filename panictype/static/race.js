@@ -120,9 +120,13 @@ let lastScare = null, shadowTimer = null, faceIndex = 0;
 // Background music is independent of scares and follows the shared Sound switch.
 const music = $("race-music");
 const scream = $("jump-sound");
+const reaction = $("reaction-sound");
+reaction.volume = 0.5;
 scream.volume = 0.5;
 // The scream never loops and only accompanies the visible scare photo.
-function stopScream() { scream.pause(); scream.currentTime = 0; }
+function stopScream() {
+  for (const audio of [scream, reaction]) { audio.pause(); audio.currentTime = 0; }
+}
 music.volume = 0.25;
 function syncMusic() {
   if (active && $("sound").checked) {
@@ -213,7 +217,9 @@ function scare() {
   if (lastScare !== null && timestamp - lastScare < EFFECT_MS) return;
   lastScare = timestamp;
   scareRunning = true; pauseTarget();
-  faces.forEach((face, index) => { face.hidden = index !== faceIndex % faces.length; });
+  const selectedFace = faceIndex % faces.length;
+  const scareAudio = faces[selectedFace].dataset.sound === "reaction" ? reaction : scream;
+  faces.forEach((face, index) => { face.hidden = index !== selectedFace; });
   faceIndex++;
   shadow.hidden = false;
   document.body.classList.add("jump-shake");
@@ -227,7 +233,7 @@ function scare() {
   shakeTimer = setTimeout(stopEffects, EFFECT_MS);
   if ($("sound").checked) {
     stopScream();
-    scream.play().catch(() => { /* Audio restrictions must not block the race. */ });
+    scareAudio.play().catch(() => { /* Audio restrictions must not block the race. */ });
   }
 }
 

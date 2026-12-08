@@ -197,7 +197,7 @@ def test_wrapped_typing_and_reduced_motion(site, session):
     assert typing.evaluate("(el) => el.tagName") == "TEXTAREA"
     # Bundled pictures must load; no remote image dependency while playing.
     assert page.locator(".scare-face").evaluate_all(
-        "(images) => images.length === 4 && images.every(i => i.complete && i.naturalWidth > 0)"
+        "(images) => images.length === 5 && images.every(i => i.complete && i.naturalWidth > 0)"
     )
     typing.press_sequentially("x")
     playwright.expect(page.locator("#shadow")).to_be_visible()
@@ -361,7 +361,7 @@ def test_reduced_motion_prevents_roaming(site, session):
     assert errors == [], errors
 
 
-def test_all_four_supplied_scare_images_rotate(site, session):
+def test_all_five_supplied_scare_images_rotate(site, session):
     browser, context, page, errors = session
     page.clock.install()
     page.goto(site + "/guest")
@@ -370,7 +370,7 @@ def test_all_four_supplied_scare_images_rotate(site, session):
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
-    for number in range(1, 5):
+    for number in range(1, 6):
         typing.press_sequentially("x")
         playwright.expect(page.locator("#shadow")).to_be_visible()
         visible = page.locator(".scare-face:not([hidden])")
@@ -610,5 +610,44 @@ def test_portfolio_link_returns_to_ashlees_portfolio(site, session):
     page.goto(site + "/guest")
     dismiss_guide(page)
     playwright.expect(page.get_by_role("link", name="Portfolio", exact=True)).to_have_attribute("href", "https://ab2855.github.io/IS218-Portfolio/")
-    assert page.locator(".scare-face").count() == 4
+    assert page.locator(".scare-face").count() == 5
+    assert not errors
+
+
+def test_photo_reaction_is_exclusively_paired_with_fifth_image(site, session):
+    from datetime import datetime, timezone
+    _, _, page, errors = session
+    # Record play calls deterministically; real audio decoding is checked separately.
+    page.add_init_script("""window.mediaPlays = [];
+        HTMLMediaElement.prototype.play = function() {
+            window.mediaPlays.push(this.id); return Promise.resolve();
+        };""")
+    page.clock.install(time=datetime(2030, 1, 1, tzinfo=timezone.utc))
+    page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
+    page.goto(site + "/guest")
+    dismiss_guide(page)
+    page.locator("#sound").check()
+    page.locator("#start").click()
+    typing = page.locator("#typing")
+    for number in range(1, 6):
+        before = page.evaluate("window.mediaPlays.length")
+        typing.press_sequentially("x")
+        face = page.locator(".scare-face:not([hidden])")
+        playwright.expect(face).to_have_attribute("src", re.compile(rf"campus-{number}\.webp$"))
+        expected = "reaction-sound" if number == 5 else "jump-sound"
+        assert page.evaluate("window.mediaPlays.slice(" + str(before) + ")") == [expected]
+        page.locator("#sound").focus()
+        page.locator("#sound").press("Space")
+        assert page.locator("#reaction-sound").evaluate("a => a.paused && a.currentTime === 0")
+        assert page.locator("#jump-sound").evaluate("a => a.paused && a.currentTime === 0")
+        page.locator("#sound").press("Space")
+        typing.press("Backspace")
+        page.clock.fast_forward(6200)
+    page.locator("#sound").uncheck()
+    for number in range(1, 6):
+        before = page.evaluate("window.mediaPlays.length")
+        typing.press_sequentially("x")
+        assert page.evaluate("window.mediaPlays.length") == before
+        typing.press("Backspace")
+        page.clock.fast_forward(6200)
     assert not errors
