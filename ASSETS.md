@@ -1,3 +1,17 @@
+# Current distraction images
+
+Ashlee supplied these four pictures and requested replacing the previous horror set. Files are bundled unchanged; no external image requests are needed. They rotate in this order with the existing 1.2-second photo, zoom and shake behavior. Original sources/licenses were not supplied or independently verified.
+
+| File | Picture | SHA-256 |
+| --- | --- | --- |
+| `campus-1.webp` | Canvas notification meme | `538fa1241080894f9846af365bd0ca237fe35bf4f4214014932b40bc78c6b73e` |
+| `campus-2.webp` | Zero-point assignment screenshot | `fec5f6d08c6f26625fcb98c87a7fce9394300e4cda0ff11b89bcf1e7fc85c51f` |
+| `campus-3.webp` | F — see me after class | `e2a0d2ed12f9fa18c3b2699d8f1b0ffffadbc40badfcf003f3bb0759dec78d6f` |
+| `campus-4.webp` | Missed calls from Mom | `0a5f9a6900a1fe43199e5cf34996f44d7665b350bb68fad9263a0793d6527ff9` |
+
+## Archived asset notes
+The following notes describe earlier assets. The previous five horror images have been removed from the current build.
+
 # Scare image sources
 
 The five active jumpscare images were supplied by Ashlee in **PanicType Photos.zip**. They are bundled locally as `panictype/static/images/scare-1.webp` through `scare-5.webp`, preserving the supplied image bytes. They rotate on eligible mistakes. The display preserves each image’s aspect ratio with contain sizing. The old zoom was removed; the photo shakes for two seconds, followed by five more seconds of screen shake. Supplied image bytes are unchanged.

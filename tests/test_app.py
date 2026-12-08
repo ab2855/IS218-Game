@@ -329,8 +329,8 @@ def test_supplied_images_use_webp_even_with_wrong_system_mapping(tmp_path, monke
         "DATABASE": str(tmp_path / "images.sqlite"),
     })
     client = app.test_client()
-    for number in range(1, 6):
-        response = client.get(f"/static/images/scare-{number}.webp")
+    for number in range(1, 5):
+        response = client.get(f"/static/images/campus-{number}.webp")
         assert response.status_code == 200
         assert response.mimetype == "image/webp"
         assert response.data[:4] == b"RIFF"

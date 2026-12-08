@@ -197,7 +197,7 @@ def test_wrapped_typing_and_reduced_motion(site, session):
     assert typing.evaluate("(el) => el.tagName") == "TEXTAREA"
     # Bundled pictures must load; no remote image dependency while playing.
     assert page.locator(".scare-face").evaluate_all(
-        "(images) => images.length === 5 && images.every(i => i.complete && i.naturalWidth > 0)"
+        "(images) => images.length === 4 && images.every(i => i.complete && i.naturalWidth > 0)"
     )
     typing.press_sequentially("x")
     playwright.expect(page.locator("#shadow")).to_be_visible()
@@ -361,7 +361,7 @@ def test_reduced_motion_prevents_roaming(site, session):
     assert errors == [], errors
 
 
-def test_all_five_supplied_scare_images_rotate(site, session):
+def test_all_four_supplied_scare_images_rotate(site, session):
     browser, context, page, errors = session
     page.clock.install()
     page.goto(site + "/guest")
@@ -370,12 +370,12 @@ def test_all_five_supplied_scare_images_rotate(site, session):
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
-    for number in range(1, 6):
+    for number in range(1, 5):
         typing.press_sequentially("x")
         playwright.expect(page.locator("#shadow")).to_be_visible()
         visible = page.locator(".scare-face:not([hidden])")
         playwright.expect(visible).to_have_count(1)
-        playwright.expect(visible).to_have_attribute("src", re.compile(rf"scare-{number}\.webp$"))
+        playwright.expect(visible).to_have_attribute("src", re.compile(rf"campus-{number}\.webp$"))
         assert visible.evaluate("img => img.complete && img.naturalWidth > 0")
         typing.press("Backspace")
         page.clock.fast_forward(7100)
@@ -602,4 +602,13 @@ def test_preplay_guide_blocks_race_until_dismissed_and_reopens(site, session):
     page.locator("#start").click()
     playwright.expect(page.locator("#typing")).to_be_enabled()
     playwright.expect(page.locator("#how-to-open")).to_be_disabled()
+    assert not errors
+
+
+def test_portfolio_link_returns_to_ashlees_portfolio(site, session):
+    _, _, page, errors = session
+    page.goto(site + "/guest")
+    dismiss_guide(page)
+    playwright.expect(page.get_by_role("link", name="Portfolio", exact=True)).to_have_attribute("href", "https://ab2855.github.io/IS218-Portfolio/")
+    assert page.locator(".scare-face").count() == 4
     assert not errors

@@ -171,3 +171,6 @@ body.horror-race { --lime:#65f9df; --panel:#0a1024ed; --line:#3b416b; --muted:#a
  .terminal-heading { font-size:.6rem; }
 }
 @media(prefers-reduced-motion:reduce) { .hud-orbit::before { animation:none; } }
+
+/* Direct portfolio return stays visible in the game header. */
+.horror-race > header nav .portfolio-tab { color:var(--lime); padding:.4rem .8rem; border:1px solid #65f9df66; border-radius:4px; background:#65f9df0a; }
