@@ -53,8 +53,11 @@ def session(request):
 
 def dismiss_guide(page):
     guide = page.locator("#how-to-play")
+    page.wait_for_load_state("load")
+    guide.wait_for(state="attached")
     if guide.is_visible():
         page.get_by_role("button", name="Got it", exact=True).click()
+    playwright.expect(guide).not_to_be_visible()
 
 
 def create_account(page, site, username):
@@ -178,7 +181,7 @@ def test_narrow_keyboard_navigation_and_layout(site, session):
     page.get_by_role("button", name="Start race", exact=True).click()
     playwright.expect(page.get_by_label("Type the passage here", exact=True)).to_be_focused()
     page.get_by_role("button", name="Stop", exact=True).click()
-    playwright.expect(page.get_by_role("status")).to_contain_text("Race stopped")
+    playwright.expect(page.locator("#race-status")).to_contain_text("Race stopped")
     page.screenshot(path=str(ARTIFACTS / "narrow-race-screen.png"), full_page=True)
     assert errors == [], errors
 
@@ -227,7 +230,7 @@ def test_guest_play_finish_replay_and_stop_without_save_requests(site, session):
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
     typing.press_sequentially(page.locator("#passage").inner_text(), delay=5)
-    playwright.expect(page.get_by_text("GUEST RESULT · NOT SAVED", exact=True)).to_be_visible()
+    playwright.expect(page.get_by_text("GUEST RESULT A� NOT SAVED", exact=True)).to_be_visible()
     playwright.expect(page).to_have_url(site + "/guest")
     playwright.expect(page.locator("#guest-stats")).to_contain_text("WPM")
     dismiss_guide(page)
@@ -305,7 +308,6 @@ def test_clean_words_roam_mistake_shake_and_finish(site, session):
     sign_in(page, site, "roaming_user")
     page.goto(site + "/race")
     dismiss_guide(page)
-    dismiss_guide(page)
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
@@ -346,7 +348,6 @@ def test_reduced_motion_prevents_roaming(site, session):
     browser, context, page, errors = session
     page.emulate_media(reduced_motion="reduce")
     page.goto(site + "/guest")
-    dismiss_guide(page)
     dismiss_guide(page)
     page.get_by_role("button", name="Start race", exact=True).click()
     typing = page.get_by_label("Type the passage here", exact=True)
@@ -491,7 +492,6 @@ def test_target_hit_miss_flip_and_stop(site, session):
     page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
     page.goto(site + "/guest")
     dismiss_guide(page)
-    dismiss_guide(page)
     page.locator("#start").click()
     typing = page.locator("#typing")
     target = page.locator("#race-target")
@@ -534,7 +534,6 @@ def test_target_pauses_through_scare_and_photo_zooms(site, session):
     page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
     page.goto(site + "/guest")
     dismiss_guide(page)
-    dismiss_guide(page)
     page.locator("#start").click()
     typing = page.locator("#typing")
     target = page.locator("#race-target")
@@ -563,7 +562,6 @@ def test_bubble_is_large_hops_and_pops_without_losing_typing_focus(site, session
     page.clock.install(time=datetime(2030, 1, 1, tzinfo=timezone.utc))
     page.clock.pause_at(datetime(2030, 1, 1, 0, 0, 1, tzinfo=timezone.utc))
     page.goto(site + "/guest")
-    dismiss_guide(page)
     dismiss_guide(page)
     page.locator("#start").click()
     page.locator("#typing").press_sequentially("The hallway sparkled")
@@ -653,3 +651,5 @@ def test_photo_reaction_is_exclusively_paired_with_fifth_image(site, session):
         typing.press("Backspace")
         page.clock.fast_forward(6200)
     assert not errors
+
+

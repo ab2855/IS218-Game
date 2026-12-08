@@ -1,0 +1,22 @@
+# Creates a PAID web service and persistent disk. Review costs before deploying.
+services:
+  - type: web
+    name: panictype
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements-hosted.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 wsgi:app
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: PANICTYPE_HTTPS
+        value: "1"
+      - key: PANICTYPE_SECRET_KEY
+        generateValue: true
+      - key: PANICTYPE_DATABASE
+        value: /var/data/panictype.sqlite
+    disk:
+      name: panictype-data
+      mountPath: /var/data
+      sizeGB: 1
