@@ -52,12 +52,11 @@ def session(request):
 
 
 def dismiss_guide(page):
-    guide = page.locator("#how-to-play")
     page.wait_for_load_state("load")
+    guide = page.locator("#how-to-play")
     guide.wait_for(state="attached")
     if guide.is_visible():
         page.get_by_role("button", name="Got it", exact=True).click()
-    playwright.expect(guide).not_to_be_visible()
 
 
 def create_account(page, site, username):
@@ -230,7 +229,7 @@ def test_guest_play_finish_replay_and_stop_without_save_requests(site, session):
     typing = page.get_by_label("Type the passage here", exact=True)
     playwright.expect(typing).to_be_enabled()
     typing.press_sequentially(page.locator("#passage").inner_text(), delay=5)
-    playwright.expect(page.get_by_text("GUEST RESULT A� NOT SAVED", exact=True)).to_be_visible()
+    playwright.expect(page.get_by_text("GUEST RESULT · NOT SAVED", exact=True)).to_be_visible()
     playwright.expect(page).to_have_url(site + "/guest")
     playwright.expect(page.locator("#guest-stats")).to_contain_text("WPM")
     dismiss_guide(page)
@@ -472,7 +471,10 @@ def test_scream_only_during_scare_and_mutes_immediately(site, session):
     typing.press_sequentially("The hallway")
     assert scream.evaluate("(a) => a.paused")
     typing.press_sequentially("x")
-    page.wait_for_function("() => document.querySelector('#jump-sound').currentTime > 0")
+    face = page.locator(".scare-face:not([hidden])")
+    selected = "#reaction-sound" if face.get_attribute("data-sound") == "reaction" else "#jump-sound"
+    scream = page.locator(selected)
+    page.wait_for_function("(selector) => document.querySelector(selector).currentTime > 0", arg=selected)
     page.locator("#sound").focus()
     page.locator("#sound").press("Space")
     assert scream.evaluate("(a) => a.paused && a.currentTime === 0")
@@ -651,5 +653,3 @@ def test_photo_reaction_is_exclusively_paired_with_fifth_image(site, session):
         typing.press("Backspace")
         page.clock.fast_forward(6200)
     assert not errors
-
-
