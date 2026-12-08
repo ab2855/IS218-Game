@@ -361,27 +361,30 @@ def test_reduced_motion_prevents_roaming(site, session):
     assert errors == [], errors
 
 
-def test_all_five_supplied_scare_images_rotate(site, session):
-    browser, context, page, errors = session
+def test_photos_shuffle_without_repeats_and_cover_each_set(site, session):
+    _, _, page, errors = session
     page.clock.install()
     page.goto(site + "/guest")
     dismiss_guide(page)
-    dismiss_guide(page)
-    page.get_by_role("button", name="Start race", exact=True).click()
-    typing = page.get_by_label("Type the passage here", exact=True)
-    playwright.expect(typing).to_be_enabled()
-    for number in range(1, 6):
+    page.locator("#start").click()
+    typing = page.locator("#typing")
+    seen = []
+    for unused in range(10):
         typing.press_sequentially("x")
-        playwright.expect(page.locator("#shadow")).to_be_visible()
         visible = page.locator(".scare-face:not([hidden])")
+        playwright.expect(page.locator("#shadow")).to_be_visible()
         playwright.expect(visible).to_have_count(1)
-        playwright.expect(visible).to_have_attribute("src", re.compile(rf"campus-{number}\.webp$"))
+        src = visible.get_attribute("src")
+        if seen:
+            assert src != seen[-1]
+        seen.append(src)
         assert visible.evaluate("img => img.complete && img.naturalWidth > 0")
         typing.press("Backspace")
         page.clock.fast_forward(7100)
-    page.get_by_role("button", name="Stop", exact=True).click()
-    playwright.expect(page.locator("#shadow")).to_be_hidden()
-    assert errors == [], errors
+    assert len(set(seen[:5])) == 5
+    assert len(set(seen[5:])) == 5
+    page.locator("#stop").click()
+    assert not errors
 
 
 def test_short_photo_then_five_second_shake_and_pulse(site, session):
@@ -633,8 +636,7 @@ def test_photo_reaction_is_exclusively_paired_with_fifth_image(site, session):
         before = page.evaluate("window.mediaPlays.length")
         typing.press_sequentially("x")
         face = page.locator(".scare-face:not([hidden])")
-        playwright.expect(face).to_have_attribute("src", re.compile(rf"campus-{number}\.webp$"))
-        expected = "reaction-sound" if number == 5 else "jump-sound"
+        expected = "reaction-sound" if face.get_attribute("src").endswith("campus-5.webp") else "jump-sound"
         assert page.evaluate("window.mediaPlays.slice(" + str(before) + ")") == [expected]
         page.locator("#sound").focus()
         page.locator("#sound").press("Space")

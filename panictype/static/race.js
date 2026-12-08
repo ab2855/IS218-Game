@@ -116,7 +116,24 @@ target.addEventListener("click", hitBubble);
 
 const PHOTO_MS = 1200, AFTER_PHOTO_SHAKE_MS = 5000;
 const EFFECT_MS = PHOTO_MS + AFTER_PHOTO_SHAKE_MS;
-let lastScare = null, shadowTimer = null, faceIndex = 0;
+let lastScare = null, shadowTimer = null;
+let photoBag = [], previousFace = -1;
+// Shuffle each full set; every image appears before the set repeats, with no back-to-back repeat.
+function nextScareFace() {
+  if (!photoBag.length) {
+    photoBag = faces.map((_, index) => index);
+    for (let i = photoBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [photoBag[i], photoBag[j]] = [photoBag[j], photoBag[i]];
+    }
+    const last = photoBag.length - 1;
+    if (last > 0 && photoBag[last] === previousFace) {
+      [photoBag[0], photoBag[last]] = [photoBag[last], photoBag[0]];
+    }
+  }
+  previousFace = photoBag.pop();
+  return previousFace;
+}
 // Background music is independent of scares and follows the shared Sound switch.
 const music = $("race-music");
 const scream = $("jump-sound");
@@ -217,10 +234,9 @@ function scare() {
   if (lastScare !== null && timestamp - lastScare < EFFECT_MS) return;
   lastScare = timestamp;
   scareRunning = true; pauseTarget();
-  const selectedFace = faceIndex % faces.length;
+  const selectedFace = nextScareFace();
   const scareAudio = faces[selectedFace].dataset.sound === "reaction" ? reaction : scream;
   faces.forEach((face, index) => { face.hidden = index !== selectedFace; });
-  faceIndex++;
   shadow.hidden = false;
   document.body.classList.add("jump-shake");
   clearTimeout(shadowTimer);
