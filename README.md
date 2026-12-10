@@ -1,10 +1,10 @@
 # PanicType — Improve and Hand Off
 
-A local account-based typing racer for IS218, by Ashlee Borges. Type an exact passage against a 40 WPM computer pacer; optional shadow scares respond to mistakes.
+A local account-based typing racer for IS218, by Ashlee Borges. Type an exact passage against a 30 WPM computer pacer; mistakes trigger surprise photos.
 
 **Submission section:** https://ab2855.github.io/IS218-Game/handoff.html#improve-and-hand-off
 
-[Current handoff and peer retry](docs/handoff.html#improve-and-hand-off) · [Open issue #2](https://github.com/ab2855/IS218-Game/issues/2). Earlier Integrated Build evidence below remains historical.
+[Current handoff and peer retry](docs/handoff.html#improve-and-hand-off) · [Completed review issue #2](https://github.com/ab2855/IS218-Game/issues/2). Earlier Integrated Build evidence below remains historical.
 
 - [Integrated Build source](docs/integrated.html)
 - [Same evolving project record](PROJECT-RECORD.md)
